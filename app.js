@@ -1,0 +1,263 @@
+const $=s=>document.querySelector(s), dialog=$('dialog')
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const icon=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+const btn=(action,k,label='',cls='',tip=label)=>`<button type="button" data-a="${action}" class="${cls}" title="${esc(tip)}" aria-label="${esc(tip)}">${k?icon(k):''}${label}</button>`
+const avatar=n=>`<i class="avatar ${n==='김하늘'?'blue':'yellow'}">${esc(n.slice(-2))}</i>`
+const brand='<strong><img src="logo.png" alt="">MeetingPeek</strong>'
+let space=spaces[0],room=samples[0],page='room',past=-1,tool='mouse',timer,zoom=1
+const me='김하늘',messages=()=>room?room[3]:space.messages
+function go(next,r=null){
+  clearInterval(timer);timer=null;past=-1;tool='mouse';zoom=1;room=r;page=next;dialog.close();render()
+}
+function render(){
+  if(page==='login'){
+    $('#app').innerHTML=`<main class="center dots"><article>${brand}<h1>놓친 회의도 한눈에.</h1><p>대화와 보드를 함께 되짚어 보세요.</p>${btn('friends','','G　 Google로 계속하기','outline')}<small>프로토타입 · 예시 계정으로 입장합니다</small></article></main>`;return
+  }
+  $('#app').innerHTML=`<header>${brand}<span class="grow"></span>${btn('friends','users','친구','friendLink')}${btn('profile','',avatar(me)+'김하늘','','내 프로필')}</header>
+  <main><nav>${spaces.map((s,i)=>btn('space:'+i,'',esc(s.initials),'tile '+(s===space&&page!=='friends'?'selected ':'')+['yellow','blue','green'][i%3],s.name)).join('')}${btn('addspace','plus','','tile dashed','워크스페이스 만들기')}</nav>
+  ${page==='friends'?list(true):room?board():list(false)}</main>`
+  if(room){fit();paint();chat()}
+  else if(page==='common')chat()
+}
+function list(isFriend){
+  const people=isFriend?friends:space.members
+  return `<section class="home"><div class="row"><h2>${isFriend?'친구 목록':esc(space.name)}</h2>${isFriend?btn('addfriend','plus','친구 추가','primary'):btn('invite','users','멤버 초대','outline')}</div>
+  ${isFriend?'':`<div class="tabs">${btn('home','board','회의 목록',page==='home'?'active':'')}${btn('common','chat','공용 채팅',page==='common'?'active':'')}</div>`}
+  <div class="split"><div class="content">${isFriend?people.map(n=>`<div class="item">${avatar(n)}${esc(n)}</div>`).join('')||'<p>아직 친구가 없어요. 첫 친구를 추가해 보세요.</p>':
+  page==='common'?'<div class="conversation"></div>':`<div class="row"><h3>회의 ${space.rooms.length}</h3>${btn('create','plus','새 회의','primary')}</div>${space.rooms.map(([n,t],i)=>`<div class="item">${btn('open:'+i,'board',esc(n),'grow',n)}<small>김하늘 · ${t}</small>${btn('rename:'+i,'pen','','','제목 수정')}${btn('delete:'+i,'trash','','','회의 삭제')}</div>`).join('')||'<p>새 회의를 만들어 보드와 채팅을 시작하세요.</p>'}`}</div>
+  ${isFriend?'':`<aside><h3>멤버 ${people.length}</h3>${people.map(n=>`<p>${avatar(n)}${esc(n)}</p>`).join('')}</aside>`}</div></section>`
+}
+function board(){
+  return `<section class="work"><div class="row heading">${btn('home','back',esc(space.name),'crumb','회의 목록으로')}<span>/</span><h2>${esc(room[0])}</h2><div class="grow"></div>${btn('invite','',space.members.slice(0,3).map(avatar).join('')+icon('plus'),'members','멤버 초대')}</div>
+  <div class="dots canvas"><div class="tools"></div><div id="paper"></div><div class="timeline"></div>${assistantPanel()}</div></section><aside class="conversation"></aside>`
+}
+// Separate moving parts, drawn to match the supplied MeetingPeek logo.
+function mascotArt(){
+  return `<svg viewBox="0 0 200 200" aria-hidden="true" fill="#65bdf6" stroke="#08152d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="100" cy="181" rx="81" ry="10" fill="#08152d" opacity=".13" stroke="none"/>
+    <g class="peek-head">
+      <path d="M26 88C26 46 56 11 100 11S174 46 174 88Q175 148 100 148T26 88Z"/>
+      <g class="peek-lids" fill="none" stroke-width="8">
+        <path d="M49 74q14 17 31 0M120 74q15 17 31 0"/>
+      </g>
+      <g class="peek-eyes">
+        <g fill="white" stroke-width="5">
+          <circle cx="71" cy="68" r="24"/><circle cx="129" cy="70" r="24"/>
+        </g>
+        <g fill="#08152d" stroke="none">
+          <circle cx="80" cy="78" r="12"/><circle cx="120" cy="80" r="12"/>
+        </g>
+        <g fill="white" stroke="none"><circle cx="84" cy="74" r="3.5"/><circle cx="124" cy="76" r="3.5"/></g>
+      </g>
+    </g>
+    <g class="peek-sleep" stroke-width="6" fill="none">
+      <path d="M143 40h15l-15 15h15M165 12h20l-20 20h20"/>
+    </g>
+    <g class="peek-sheet">
+      <path fill="#fffaf1" d="M12 103Q12 96 20 96H180Q188 96 188 104V164L158 193H20Q12 193 12 185Z"/>
+      <path fill="#ffdf75" d="M158 193V173Q158 164 168 164H188Z"/>
+      <path fill="none" stroke-width="8" d="M35 122l10 10 19-21M35 159l10 10 19-21M82 118h79M82 131h50M82 154h73M82 167h49"/>
+    </g>
+    <g class="peek-hands" stroke-width="5">
+      <path id="peek-paw" d="M24 98C12 97 14 79 30 82C51 76 59 104 46 105Q40 105 40 98Q38 110 29 104Q24 101 26 94"/>
+      <use href="#peek-paw" transform="translate(200 0) scale(-1 1)"/>
+    </g>
+  </svg>`
+}
+function assistantPanel(){
+  const summary=['로그인은 구글 계정으로 해요.','첫 화면은 친구 목록으로 정했어요.','왼쪽에서 워크스페이스로 들어가요.','첫 화면에 친구 추가 버튼을 넣기로 했어요.']
+  return `<div class="helper">
+    <button type="button" class="mascot" data-a="ai" aria-controls="catchup" aria-expanded="false" aria-label="AI 캐치업">
+      ${mascotArt()}<span>AI 캐치업</span>
+    </button>
+    <section hidden id="catchup" aria-label="AI 캐치업 요약">
+      <div class="row">${icon('spark')}<b class="grow">AI 캐치업</b><small>예시</small>${btn('dismiss','close','','','요약 닫기')}</div>
+      ${room.demo?`<h3>놓친 논의, 정리해 왔어요!</h3>
+      <small>항목을 누르면 그때의 대화와 보드로 이동해요.</small>
+      ${summary.map((m,i)=>btn('past:'+i,'','<time>'+messages()[i][1]+'</time><span>'+m+'</span>'+icon('back'),'source',m+' 근거 보기')).join('')}`:
+      '<p>이 회의에는 아직 요약이 없어요. ‘첫 진입 플로우 설계’ 회의에서 캐치업 예시를 볼 수 있어요.</p>'}
+    </section>
+  </div>`
+}
+function toggleAssistant(open){
+  const panel=$('#catchup')
+  if(!panel)return
+  panel.hidden=!open
+  $('.mascot').setAttribute('aria-expanded',String(open))
+  if(open&&timer)seek(past)
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#catchup:not([hidden])')){
+    toggleAssistant(false);$('.mascot').focus()
+  }
+})
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('.helper'))toggleAssistant(false)
+})
+function chat(){
+  $('.conversation').innerHTML=`<div class="row heading"><h3>${icon('chat')}${room?'회의':'공용'} 채팅</h3><small>${messages().length}</small></div>
+  <div class="log">${messages().length?'<div class="date">오늘</div>':'<p>첫 메시지를 보내 보세요.</p>'}
+  ${messages().map(([n,t,m],i)=>`<div class="msg ${n===me?'mine':''}">${avatar(n)}<div><b>${esc(n)}</b> <small>${t}</small>${room?btn('past:'+i,'',esc(m),'bubble',t+' 보드 보기'):`<div class="bubble">${esc(m)}</div>`}</div></div>`).join('')}</div>
+  ${room?'<small class="hint">메시지를 누르면 당시 보드가 열려요</small>':''}
+  <form id="send"><input aria-label="메시지" placeholder="메시지 입력..." maxlength="400" required><button aria-label="전송" class="primary">${icon('send')}</button></form>`
+}
+function fit(){
+  if(!room)return
+  const c=$('.canvas')
+  $('#paper').style.setProperty('--scale',Math.min(c.clientWidth/850,(c.clientHeight-132)/520)*zoom)
+}
+window.onresize=fit
+function paint(){
+  const history=past>=0, event=events()[past-1]
+  const data=history?(event?.board??[]):room[2], count=data.length
+  $('.tools').innerHTML=history?`<b>${event?.time??'시작'} · 읽기 전용</b>${btn('live','','현재로 돌아가기','primary')}`:
+  ['mouse','note','text','pen','trash','undo'].map((k,i)=>btn(k,k,'',k===tool?'active':'',['선택 · 더블클릭으로 수정','메모 추가','텍스트 추가','펜','요소 삭제','실행 취소'][i])).join('')
+  const paper=$('#paper')
+  paper.className=history?'locked':tool
+  paper.innerHTML=(room.demo&&data.slice(0,3).every((v,i)=>v[1]===['key','users','board'][i]&&v[3]===[149,420,691][i])?`<svg class="lines" viewBox="0 0 840 520" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M51 94l-18-13m34 2-8-24m26 22 6-19"/>
+  ${count>1?'<path d="M247 189q29-26 72-14m-16-17 17 17-21 10"/>':''}
+  ${count>2?'<path d="M519 180q38-15 72 11l-11-23m11 23-25 3M771 106l8-18m5 30 21-10"/>':''}
+  ${count>3?'<path stroke-dasharray="7 10" d="M590 408Q699 410 688 312"/><path d="M675 335l13-23 16 21"/><path fill="#ffdb57" d="M292 332l10 19 23 3-16 16 4 21-21-10-20 10 4-22-16-16 23-2z"/>':''}</svg>`:'')+
+  data.slice(0,count).map(([color,k,label,x,y,angle],i)=>color==='line'?`<svg class="lines"><path data-id="${i}" d="${label}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`:
+  `<div data-id="${i}" class="card ${color}" style="left:${x}px;top:${y}px;rotate:${angle}deg">${k?icon(k):''}${esc(label)}</div>`).join('')
+  if(!count)paper.innerHTML=history?'':'<p class="empty">메모나 펜으로 회의를 시작해 보세요.</p>'
+  const total=events().length, pos=history?past:total
+  if(!$('.timeline input'))$('.timeline').innerHTML=`${btn('play','play','','','복기 재생')}${btn('prev','back','','','이전 이벤트')}<div class="scrubber"><input aria-label="통합 이벤트 순번" type="range" min="0" step="1"><span class="stamp" aria-hidden="true"></span></div>${btn('next','back','','','다음 이벤트')}<b></b>`
+  const slider=$('.timeline input'), play=$('[data-a="play"]')
+  slider.max=total;slider.value=pos;slider.disabled=!total
+  const point=events()[Math.max(0,pos-1)]
+  const stamp=point?`${point.date} ${point.time}`:''
+  $('.stamp').textContent=stamp
+  $('.stamp').style.setProperty('--progress',total?pos/total:0)
+  slider.setAttribute('aria-valuetext',`${pos}/${total} · ${stamp} ${pos?point.kind:'시작'}`)
+  play.innerHTML=icon(timer?'pause':'play');play.disabled=!total
+  play.title=timer?'정지':'복기 재생';play.setAttribute('aria-label',play.title)
+  $('[data-a="prev"]').disabled=!pos
+  $('[data-a="next"]').disabled=pos===total
+  $('.timeline b').textContent=`${pos}/${total} · ${history?(event?.kind??'시작'):'현재'}`
+  document.querySelectorAll('.bubble').forEach((b,i)=>{
+    b.classList.toggle('focus',event?.message===i)
+    b.closest('.msg').hidden=history&&messages()[i].seq>past
+  })
+}
+const events=()=>room.events??=[]
+function record(r,kind,time,board,message){
+  const day=new Date()
+  const date=`${day.getMonth()+1}월 ${day.getDate()}일`
+  const seq=(r.events??=[]).push({kind,date,time,board:structuredClone(board),message})
+  if(message!==undefined)r[3][message].seq=seq
+}
+samples[0].demo=true
+for(const r of samples){
+  let count=0
+  r[3].forEach(([,time,,cards],i)=>{
+    while(count<cards)record(r,'메모 추가',time,r[2].slice(0,++count))
+    record(r,'채팅',time,r[2].slice(0,count),i)
+  })
+}
+function seek(i,playing=false){
+  if(!playing||i===events().length){clearInterval(timer);timer=null}
+  past=i
+  paint();$('.log').scrollTop=99999
+}
+document.oninput=e=>{if(e.target.type==='range')seek(+e.target.value)}
+function modal(title,html,submit){
+  dialog.innerHTML=`<div class="row"><h3>${title}</h3>${btn('close','close','','','닫기')}</div>${html}`
+  dialog.showModal()
+  if(submit)dialog.querySelector('form').onsubmit=e=>{e.preventDefault();let v=dialog.querySelector('input')?.value.trim();if(v==='')return;dialog.close();submit(v)}
+}
+function ask(title,fn,val=''){
+  modal(title,`<form><input aria-label="${title}" required maxlength="38" value="${esc(val)}"><button class="primary">확인</button></form>`,fn)
+  dialog.querySelector('input').select()
+}
+const now=()=>new Date().toTimeString().slice(0,5)
+function checkpoint(){
+  (room.undo??=[]).push(structuredClone(room[2]))
+}
+function save(kind){
+  room[1]=now()
+  record(room,kind,room[1],room[2])
+  if(tool!=='pen')tool='mouse'
+  paint()
+}
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='send')return
+  e.preventDefault();const m=e.target.querySelector('input').value.trim()
+  if(!m)return
+  const time=now()
+  messages().push([me,time,m])
+  if(room){room[1]=time;record(room,'채팅',time,room[2],messages().length-1)}
+  chat();if(room)seek(-1);$('.log').scrollTop=99999;$('#send input').focus()
+})
+document.onclick=e=>{
+  const a=e.target.closest('[data-a]')?.dataset.a
+  if(!a)return
+  const [key,id]=a.split(':'),i=+id
+  dialog.close()
+  switch(key){
+    case 'profile':return modal('김하늘',btn('login','logout','로그아웃','outline'))
+    case 'close':return
+    case 'home':case 'common':case 'login':case 'friends':return go(key)
+    case 'space':space=spaces[i];return go('home')
+    case 'open':return go('room',space.rooms[i])
+    case 'addspace':return ask('워크스페이스 이름',n=>{space={name:n,initials:n.slice(0,2),members:[me],rooms:[],messages:[]};spaces.push(space);go('home')})
+    case 'addfriend':return ask('친구 이름 · 데모',n=>{if(!friends.includes(n)&&n!==me)friends.push(n);render()})
+    case 'invite':return modal('친구 초대',friends.map((n,j)=>space.members.includes(n)?'<p>'+esc(n)+' · 참여 중</p>':btn('join:'+j,'plus',esc(n),'outline',n)).join('')+btn('friends','users','친구 목록'))
+    case 'join':space.members.push(friends[i]);return render()
+    case 'create':return ask('새 회의 제목',n=>{space.rooms.unshift([n,now(),[],[]]);go('room',space.rooms[0])})
+    case 'rename':return ask('회의 제목 수정',n=>{space.rooms[i][0]=n;space.rooms[i][1]=now();render()},space.rooms[i][0])
+    case 'delete':return modal('이 회의를 삭제할까요?',`<p>${esc(space.rooms[i][0])}의 보드와 채팅도 삭제됩니다.</p><form><button class="primary">삭제</button></form>`,()=>{space.rooms.splice(i,1);render()})
+    case 'ai':return toggleAssistant($('#catchup').hidden)
+    case 'dismiss':toggleAssistant(false);return $('.mascot').focus()
+    case 'past':toggleAssistant(false);return seek(messages()[i].seq)
+    case 'prev':return seek((past<0?events().length:past)-1)
+    case 'next':return seek(past+1)
+    case 'live':return seek(-1)
+    case 'play':
+      if(timer||!events().length)return seek(past)
+      timer=setInterval(()=>seek(past+1,true),1600)
+      return seek(past<0||past===events().length?1:past+1,true)
+    case 'undo':if(!room.undo?.length)return;room[2]=room.undo.pop();return save('실행 취소')
+    case 'note':case 'text':return ask(key==='note'?'새 메모':'텍스트 입력',v=>{checkpoint();room[2].push([key==='note'?'yellow':'plain','',v,220,350,0]);save(key==='note'?'메모 추가':'텍스트 추가')})
+    case 'pen':case 'mouse':case 'trash':tool=key;paint()
+  }
+}
+document.ondblclick=e=>{
+  const el=e.target.closest('.card')
+  if(!el||past>=0||tool!=='mouse')return
+  const obj=room[2][el.dataset.id]
+  ask('내용 수정',v=>{if(obj[2]===v)return;checkpoint();obj[2]=v;save('내용 수정')},obj[2])
+}
+document.onpointerdown=e=>{
+  if(e.target.matches('.scrubber input')&&timer)seek(past)
+  const p=e.target.closest('#paper')
+  if(!p||past>=0||e.button)return
+  const el=e.target.closest('[data-id]'),r=p.getBoundingClientRect(),s=r.width/840
+  const xy=a=>[(a.clientX-r.left)/s,(a.clientY-r.top)/s]
+  if(tool==='trash'&&el){checkpoint();room[2].splice(el.dataset.id,1);return save('삭제')}
+  if(tool==='pen'){
+    checkpoint();let d=['line','','M'+xy(e).join(' ')+' l0.01 0']
+    room[2].push(d)
+    document.onpointermove=a=>{d[2]+=' L'+xy(a).join(' ');paint()}
+    document.onpointerup=()=>{document.onpointermove=document.onpointerup=null;save('펜 획')}
+  }else if(el?.classList.contains('card')){
+    const obj=room[2][el.dataset.id],x=obj[3],y=obj[4]
+    let moved=false
+    document.onpointerup=()=>{
+      document.onpointermove=document.onpointerup=null
+      if(!moved)return
+      if(x===obj[3]&&y===obj[4])room.undo.pop()
+      else save('이동')
+    }
+    document.onpointermove=a=>{
+      if(!moved)checkpoint()
+      moved=true
+      obj[3]=Math.max(90,Math.min(750,x+(a.clientX-e.clientX)/s))
+      obj[4]=Math.max(80,Math.min(440,y+(a.clientY-e.clientY)/s))
+      el.style.left=obj[3]+'px';el.style.top=obj[4]+'px'
+    }
+  }
+}
+document.onpointercancel=()=>document.onpointerup?.()
+render()
