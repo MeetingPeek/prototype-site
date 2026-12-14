@@ -249,8 +249,31 @@ main:has([data-a="addspace"]:is(:hover,:focus-visible,:active)) .box .buddy{tran
 .search-result:not(:empty){margin:auto;width:100%}
 .search .pupils,.search .glass,.lost .pupils{animation:look-around 2.7s ease-in-out infinite}
 @keyframes look-around{0%,100%{translate:-9px 0}50%{translate:8px 0}}
-.offline .buddy{animation:startled .18s 4 alternate}
-@keyframes startled{to{translate:0 -9px}}
+.offline .connector{animation:unplug .95s both}
+.offline .sleeve{animation:pull-arm .95s both}
+.offline .cord{animation:pull-cord .95s both}
+.offline .snap{transform-origin:124px 165px;animation:disconnect .95s both}
+@keyframes unplug{
+  0%,32%{transform:translateX(31px)}
+  60%{transform:translateX(-4px)}
+  83%{transform:translateX(1px)}
+  100%{transform:none}
+}
+@keyframes pull-arm{
+  0%,32%{d:path("M56 131C33 140 44 186 73 181L91 167Q65 161 67 145")}
+  60%{d:path("M56 131C33 134 22 162 38 181L56 167Q45 152 67 145")}
+  100%{d:path("M56 131C36 134 26 162 42 181L60 167Q49 152 67 145")}
+}
+@keyframes pull-cord{
+  0%,32%{d:path("M4 204C33 204 23 168 85 168")}
+  60%{d:path("M4 204C5 181 11 168 50 168")}
+  100%{d:path("M4 204C9 181 15 168 54 168")}
+}
+@keyframes disconnect{
+  0%,44%{opacity:0;transform:scale(0)}
+  62%{opacity:1;transform:scale(1.12)}
+  100%{opacity:1;transform:scale(.84)}
+}
 .offline .pupils,.lost .pupils{transform:translateY(7px)}
 .log:has(.plane){display:grid;place-items:center}
 .log .scene{width:min(154px,100%)}

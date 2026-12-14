@@ -5,7 +5,6 @@ function character(kind){
     idea:'<path fill="#fff" d="M57 135l114-9 19 60-126 12z"/><path d="M88 158l46-4m-42 20 26-2" fill="none"/><g class="pencil"><path fill="var(--sun)" d="M138 163l13-29 51-48 13 14-51 49z"/><path d="M151 134l13 15m18-44 13 14"/></g>',
     plane:'<g class="airmail"><path fill="white" d="M65 130l154-55-61 102-32-28-18 18 1-24z"/><path fill="#d3efff" d="M109 143l110-68-93 74-18 18z"/></g>',
     search:'<g class="glass"><path stroke-width="17" d="M182 123l36 37"/><circle cx="156" cy="93" r="42" fill="#fff" fill-opacity=".27" stroke-width="9"/><path stroke="white" fill="none" d="M131 87q2-11 15-15"/></g>',
-    offline:'<g fill="none" stroke-width="8"><path d="M10 193q22-34 69-30M230 193q-22-34-69-30"/></g><path fill="white" d="M63 148h32v31H63zM145 148h32v31h-32z"/><path d="M95 155h12m-12 15h12M114 153l7-11m5 19 10-8" fill="none"/>',
     lost:'<path fill="#fffaf0" d="M39 112l52 16 57-16 53 16v73l-53-16-57 16-52-16z"/><path d="M91 128v73m57-89v73" fill="none" opacity=".42"/><path fill="none" stroke-dasharray="5 8" d="M55 170Q63 120 95 160T168 146"/><path fill="var(--pink)" d="M178 142q-24 28 0 35 24-7 0-35Z"/><circle cx="178" cy="165" r="3"/>',
     login:''
   }
@@ -21,10 +20,10 @@ function character(kind){
       </g>
       ${kind==='offline'||kind==='lost'?'<ellipse cx="120" cy="128" rx="6" ry="8" fill="white"/>':'<path d="M111 125q9 10 18 0" fill="none"/>'}
     </g>
-    ${props[kind]}
+    ${kind==='offline'?unplugged():props[kind]}
     ${kind==='idea'?'<g class="bulb" fill="var(--sun)"><path d="M190 62c0-14-12-15-12-29a22 22 0 0 1 44 0c0 14-12 15-12 29z"/><path d="M193 71h14M164 27l-8-4m74 24 7 4M168 49l-9 5" /></g>':''}
     ${kind==='lost'?'<path d="M196 42q1-23 22-15t-7 32v6m0 13v1" fill="none" stroke-width="8"/>':''}
-    <g class="paws"><path d="M52 133c-11-14 14-31 26-11 8 17-17 22-26 11Z"/><path d="M188 133c11-14-14-31-26-11-8 17 17 22 26 11Z"/></g>
+    ${kind==='offline'?'':'<g class="paws"><path d="M52 133c-11-14 14-31 26-11 8 17-17 22-26 11Z"/><path d="M188 133c11-14-14-31-26-11-8 17 17 22 26 11Z"/></g>'}
   </svg>`
 }
 function vignette(kind,title,action=''){
@@ -118,4 +117,20 @@ function pocketWatch(){
     <circle cx="100" cy="150" r="32" fill="#fffdf7" stroke-width="4"/>
     <path d="M100 126v4m0 40v4m-24-24h4m40 0h4M100 135v15l14 8" fill="none"/>
   </g>`
+}
+
+// Each hand moves with its connector. Mirror the socket side around the body.
+function unplugged(){
+  const side=socket=>`<g${socket?' transform="translate(240 0) scale(-1 1)"':''}>
+    <path class="sleeve" d="M56 131C36 134 26 162 42 181L60 167Q49 152 67 145"/>
+    <path class="cord" fill="none" stroke-width="8" d="M4 204C9 181 15 168 54 168"/>
+    <g class="connector">
+      ${socket?'':'<path stroke-width="6" d="M86 160h18m-18 16h18"/>'}
+      <path fill="#fffaf1" d="M46 157h13q4-7 13-7h17v36H72q-9 0-13-7H46Z"/>
+      <rect x="79" y="149" width="10" height="38" rx="3" fill="var(--sun)" stroke-width="4"/>
+      <path d="M39 170c-3-11 1-18 10-18 6 0 8 4 8 10 9-3 14 7 8 14-1 11-19 13-25 2"/>
+      <path d="M57 162l-4 3" stroke-width="3"/>
+    </g>
+  </g>`
+  return side(false)+side(true)+`<path class="snap" fill="var(--sun)" stroke-width="3.5" d="M130 144l-17 22h10l-6 20 19-26h-10Z"/>`
 }
