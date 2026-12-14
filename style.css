@@ -190,3 +190,28 @@ aside.conversation{width:100%;height:530px;border:0;border-top:var(--edge)}
 @media(max-width:900px){.review-launch span{display:none}}
 @media(max-width:740px){#review{top:60px;max-height:calc(100dvh - 77px)}.review-launch{padding:6px}}
 
+
+/* Friends empty state */
+.home:has(.friend-empty) .content{padding:0}
+.home:has(.friend-empty) .split{display:flex}
+.friend-empty{margin:auto;text-align:center;padding:12px 0 clamp(16px,8vh,80px)}
+.friend-empty svg{display:block;width:clamp(152px,31vh,252px);max-width:100%;margin:auto}
+.friend-empty p{font-size:calc(var(--size,15px) + 10px);font-weight:800;letter-spacing:-.05em;line-height:1.45;margin:16px 0 0}
+.friend-empty p span{font-size:.78em;font-weight:700}
+.friend-head{transform:translateY(31px) scaleY(.88);transform-origin:130px 20px}
+.friend-face{transform:translateY(10px)}
+.friend-head,.friend-face,.friend-gaze,.friend-arm{transition:transform .38s cubic-bezier(.22,1.38,.45,1)}
+.friend-arm{transform-origin:60px 160px}
+.friend-sad,.friend-smile,.friend-joy{transition:opacity .15s ease,transform .24s ease}
+.friend-smile,.friend-joy{opacity:0;transform:scale(.5);transform-origin:130px 120px}
+.friend-joy{transform-origin:130px 84px}
+.home:has([data-a="addfriend"]:is(:hover,:focus-visible,:active)) {
+  .friend-head,.friend-face{transform:none}
+  .friend-gaze{transform:translate(4px,-19px)}
+  .friend-sad{opacity:0}
+  .friend-arm{transform:rotate(21deg)}
+  .friend-smile,.friend-joy{opacity:1;transform:none;transition-delay:.08s}
+  [data-a="addfriend"]{background:var(--sun);box-shadow:var(--shadow)}
+}
+@media(prefers-reduced-motion:reduce){.friend-empty svg *{transition:none}}
+
