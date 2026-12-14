@@ -15,11 +15,11 @@ function render(){
 }
 function renderPage(){
   if(page==='login'){
-    $('#app').innerHTML=`<main class="center dots"><article>${brand}<h1>놓친 회의도 한눈에.</h1><p>대화와 보드를 함께 되짚어 보세요.</p>${btn('friends','','G　 Google로 계속하기','outline')}<small>프로토타입 · 예시 계정으로 입장합니다</small></article></main>`;return
+    $('#app').innerHTML=`<main class="center dots"><article class="welcome"><strong>MeetingPeek</strong><h1>놓친 회의도 한눈에.</h1><p>대화와 보드를 함께 되짚어 보세요.</p><div class="login-action"><div>${character('login')}</div>${btn('friends','','G　 Google로 계속하기','outline')}</div><small>프로토타입 · 예시 계정으로 입장합니다</small></article></main>`;return
   }
   $('#app').innerHTML=`<header>${brand}<span class="grow"></span>${btn('friends','users','친구','friendLink')}${btn('profile','',avatar(me)+'이서윤','','내 프로필')}</header>
-  <main><nav>${spaces.map((s,i)=>btn('space:'+i,'',esc(s.initials),'tile '+(s===space&&page!=='friends'?'selected ':'')+['yellow','blue','green'][i%3],s.name)).join('')}${btn('addspace','plus','','tile dashed','워크스페이스 만들기')}</nav>
-  ${page==='friends'?list(true):room?board():list(false)}</main>`
+  <main><nav>${page==='noSpaces'?'':spaces.map((s,i)=>btn('space:'+i,'',esc(s.initials),'tile '+(s===space&&page!=='friends'?'selected ':'')+['yellow','blue','green'][i%3],s.name)).join('')}${btn('addspace','plus','','tile dashed','워크스페이스 만들기')}</nav>
+  ${specialScreen(page)||(page==='friends'?list(true):room?board():list(false))}</main>`
   if(room){fit();paint();chat()}
   else if(page==='common')chat()
 }
@@ -65,10 +65,11 @@ function lonelyFriend(){
 }
 function list(isFriend){
   const people=isFriend?friends:space.members
+  const search=isFriend&&people.length?'<input type="search" id="friend-search" aria-label="친구 검색" placeholder="친구 이름 검색"><div class="search-result"></div>':''
   return `<section class="home"><div class="row"><h2>${isFriend?'친구 목록':esc(space.name)}</h2>${isFriend?btn('addfriend','plus','친구 추가','primary'):btn('invite','users','멤버 초대','outline')}</div>
   ${isFriend?'':`<div class="tabs">${btn('home','board','회의 목록',page==='home'?'active':'')}${btn('common','chat','공용 채팅',page==='common'?'active':'')}</div>`}
-  <div class="split"><div class="content">${isFriend?people.map(n=>`<div class="item">${avatar(n)}${esc(n)}</div>`).join('')||lonelyFriend():
-  page==='common'?'<div class="conversation"></div>':`<div class="row"><h3>회의 ${space.rooms.length}</h3>${btn('create','plus','새 회의','primary')}</div>${space.rooms.map(([n,t],i)=>`<div class="item">${btn('open:'+i,'board',esc(n),'grow',n)}<small>이서윤 · ${t}</small>${btn('rename:'+i,'pen','','','제목 수정')}${btn('delete:'+i,'trash','','','회의 삭제')}</div>`).join('')||'<p>새 회의를 만들어 보드와 채팅을 시작하세요.</p>'}`}</div>
+  <div class="split"><div class="content">${search}${isFriend?people.map(n=>`<div class="item friend-row">${avatar(n)}${esc(n)}</div>`).join('')||lonelyFriend():
+  page==='common'?'<div class="conversation"></div>':`<div class="row"><h3>회의 ${space.rooms.length}</h3>${btn('create','plus','새 회의','primary')}</div>${space.rooms.map(([n,t],i)=>`<div class="item">${btn('open:'+i,'board',esc(n),'grow',n)}<small>이서윤 · ${t}</small>${btn('rename:'+i,'pen','','','제목 수정')}${btn('delete:'+i,'trash','','','회의 삭제')}</div>`).join('')||vignette('idea','새 회의에서 첫 아이디어를 펼쳐보세요.')}`}</div>
   ${isFriend?'':`<aside><h3>멤버 ${people.length}</h3>${people.map(n=>`<p>${avatar(n)}${esc(n)}</p>`).join('')}</aside>`}</div></section>`
 }
 function board(){
@@ -88,10 +89,10 @@ function mascotArt(){
         <g fill="white" stroke-width="5">
           <circle cx="71" cy="68" r="24"/><circle cx="129" cy="70" r="24"/>
         </g>
-        <g fill="#08152d" stroke="none">
+        <g class="peek-gaze"><g fill="#08152d" stroke="none">
           <circle cx="80" cy="78" r="12"/><circle cx="120" cy="80" r="12"/>
         </g>
-        <g fill="white" stroke="none"><circle cx="84" cy="74" r="3.5"/><circle cx="124" cy="76" r="3.5"/></g>
+        <g fill="white" stroke="none"><circle cx="84" cy="74" r="3.5"/><circle cx="124" cy="76" r="3.5"/></g></g>
       </g>
     </g>
     <g class="peek-sleep" stroke-width="6" fill="none">
@@ -100,8 +101,10 @@ function mascotArt(){
     <g class="peek-sheet">
       <path fill="#fffaf1" d="M12 103Q12 96 20 96H180Q188 96 188 104V164L158 193H20Q12 193 12 185Z"/>
       <path fill="#ffdf75" d="M158 193V173Q158 164 168 164H188Z"/>
-      <path fill="none" stroke-width="8" d="M35 122l10 10 19-21M35 159l10 10 19-21M82 118h79M82 131h50M82 154h73M82 167h49"/>
+      <path fill="none" stroke-width="8" d="M35 122l10 10 19-21M82 118h79M82 131h50M82 154h73M82 167h49"/>
+      <path class="last-tick" fill="none" stroke-width="8" d="M35 159l10 10 19-21"/>
     </g>
+    ${pocketWatch()}
     <g class="peek-hands" stroke-width="5">
       <path id="peek-paw" d="M24 98C12 97 14 79 30 82C51 76 59 104 46 105Q40 105 40 98Q38 110 29 104Q24 101 26 94"/>
       <use href="#peek-paw" transform="translate(200 0) scale(-1 1)"/>
@@ -116,20 +119,29 @@ function assistantPanel(){
     </button>
     <section hidden id="catchup" aria-label="AI 캐치업 요약">
       <div class="row">${icon('spark')}<b class="grow">AI 캐치업</b><small>예시</small>${btn('dismiss','close','','','요약 닫기')}</div>
-      ${room.demo?`<h3>놓친 논의, 정리해 왔어요!</h3>
+      <div class="waiting" role="status">회의 기록을 읽고 있어요…</div>
+    <div class="summary">${room.demo?`<h3>놓친 논의, 정리해 왔어요!</h3>
       <small>항목을 누르면 그때의 대화와 보드로 이동해요.</small>
       ${summary.map((m,i)=>btn('past:'+i,'','<time>'+messages()[i][1]+'</time><span>'+m+'</span>'+icon('back'),'source',m+' 근거 보기')).join('')}`:
-      '<p>이 회의에는 아직 요약이 없어요. ‘첫 진입 플로우 설계’ 회의에서 캐치업 예시를 볼 수 있어요.</p>'}
+      '<p>이 회의에는 아직 요약이 없어요. ‘첫 진입 플로우 설계’ 회의에서 캐치업 예시를 볼 수 있어요.</p>'}</div>
     </section>
   </div>`
 }
 function toggleAssistant(open){
   const panel=$('#catchup')
-  if(!panel)return
+  if(!panel||panel.hidden===!open)return
+  clearTimeout(summaryDelay)
   panel.hidden=!open
+  panel.classList.toggle('reading',open&&!!room.demo)
+  if(open&&room.demo)summaryDelay=setTimeout(()=>{
+    if(!panel.isConnected||panel.hidden)return
+    panel.classList.remove('reading')
+    pose()
+  },1000)
   review.sync()
   $('.mascot').setAttribute('aria-expanded',String(open))
   if(open&&timer)seek(past)
+  pose()
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#catchup:not([hidden])')){
@@ -141,7 +153,7 @@ document.addEventListener('pointerdown',e=>{
 })
 function chat(){
   $('.conversation').innerHTML=`<div class="row heading"><h3>${icon('chat')}${room?'회의':'공용'} 채팅</h3><small>${messages().length}</small></div>
-  <div class="log">${messages().length?'<div class="date">오늘</div>':'<p>첫 메시지를 보내 보세요.</p>'}
+  <div class="log">${messages().length?'<div class="date">오늘</div>':vignette('plane','첫 메시지를 보내 보세요.')}
   ${messages().map(([n,t,m],i)=>`<div class="msg ${n===me?'mine':''}">${avatar(n)}<div><b>${esc(n)}</b> <small>${t}</small>${room?btn('past:'+i,'',esc(m),'bubble',t+' 보드 보기'):`<div class="bubble">${esc(m)}</div>`}</div></div>`).join('')}</div>
   ${room?'<small class="hint">메시지를 누르면 당시 보드가 열려요</small>':''}
   <form id="send"><input aria-label="메시지" placeholder="메시지 입력..." maxlength="400" required><button aria-label="전송" class="primary">${icon('send')}</button></form>`
@@ -203,7 +215,9 @@ for(const r of samples){
 }
 function seek(i,playing=false){
   if(!playing||i===events().length){clearInterval(timer);timer=null}
+  const move=i-(past<0?events().length:past)
   past=i
+  pose(move)
   paint();$('.log').scrollTop=99999
 }
 document.oninput=e=>{if(e.target.type==='range')seek(+e.target.value)}
@@ -231,6 +245,7 @@ document.addEventListener('submit',e=>{
   e.preventDefault();const m=e.target.querySelector('input').value.trim()
   if(!m)return
   const time=now()
+  if(!messages().length)launchPlane()
   messages().push([me,time,m])
   if(room){room[1]=time;record(room,'채팅',time,room[2],messages().length-1)}
   chat();if(room)seek(-1);$('.log').scrollTop=99999;$('#send input').focus()
@@ -246,8 +261,13 @@ document.onclick=e=>{
     case 'home':case 'common':case 'login':case 'friends':return go(key)
     case 'space':space=spaces[i];return go('home')
     case 'open':return go('room',space.rooms[i])
+    case 'clearsearch':$('#friend-search').value='';searchFriends('');return $('#friend-search').focus()
+    case 'reconnect':return go('room',samples.find(r=>r.demo)||samples[0])
     case 'addspace':return ask('워크스페이스 이름',n=>{space={name:n,initials:n.slice(0,2),members:[me],rooms:[],messages:[]};spaces.push(space);go('home')})
-    case 'addfriend':return ask('친구 이름 · 데모',n=>{if(!friends.includes(n)&&n!==me)friends.push(n);render()})
+    case 'addfriend':return ask('친구 이름 · 데모',n=>{if(friends.includes(n)||n===me)return
+      friends.push(n)
+      if(friends.length===1)celebrate()
+      else render()})
     case 'invite':return modal('친구 초대',friends.map((n,j)=>space.members.includes(n)?'<p>'+esc(n)+' · 참여 중</p>':btn('join:'+j,'plus',esc(n),'outline',n)).join('')+btn('friends','users','친구 목록'))
     case 'join':space.members.push(friends[i]);return render()
     case 'create':return ask('새 회의 제목',n=>{space.rooms.unshift([n,now(),[],[]]);go('room',space.rooms[0])})

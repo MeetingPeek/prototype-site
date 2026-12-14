@@ -12,7 +12,8 @@ const review = (() => {
   const screens = {
     room:'회의 보드',catchup:'AI 캐치업',home:'워크스페이스',common:'공용 채팅',
     friends:'친구 목록',login:'로그인',noFriends:'친구 없음',noRooms:'회의 없음',
-    blank:'빈 회의',replay:'회의 복기 UX'
+    blank:'빈 회의',replay:'회의 복기 UX',noSpaces:'워크스페이스 없음',
+    search:'검색 결과 없음',offline:'연결 끊김',lost:'404 페이지',history:'과거 시점'
   }
   const panel=document.createElement('section')
   panel.id='review'
@@ -56,20 +57,24 @@ const review = (() => {
   }
   function show(key){
     if(!Object.hasOwn(screens,key))key='room'
+    if(key==='noFriends')emptyFriends.length=0
     friends=key==='noFriends'?emptyFriends:regularFriends
     space=spaces[key==='noRooms'?1:0]
-    const target={noFriends:'friends',noRooms:'home',catchup:'room',blank:'room',replay:'room'}[key]||key
+    const target={search:'friends',history:'room',noFriends:'friends',noRooms:'home',catchup:'room',blank:'room',replay:'room'}[key]||key
     go(target,target==='room'?demoRooms[key==='blank'?2:key==='replay'?1:0]:null)
+    if(key==='search'){$('#friend-search').value='윤하';searchFriends('윤하')}
+    if(key==='history')seek(4)
     if(key==='catchup')toggleAssistant(true)
     sync()
   }
   function current(){
-    if(page==='friends')return friends===emptyFriends?'noFriends':'friends'
+    if($('.search-result .vignette'))return 'search'
+    if(page==='friends')return friends===emptyFriends&&!friends.length?'noFriends':'friends'
     if(page==='home'&&space===spaces[1])return 'noRooms'
     if(!room)return page
     if(room===demoRooms[2])return 'blank'
     if(room===demoRooms[1])return 'replay'
-    return room.demo&&$('#catchup')?.hidden===false?'catchup':'room'
+    return room.demo&&$('#catchup')?.hidden===false?'catchup':past>=0?'history':'room'
   }
   function sync(){
     select.value=current()

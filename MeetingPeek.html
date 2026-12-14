@@ -219,6 +219,88 @@ aside.conversation{width:100%;height:530px;border:0;border-top:var(--edge)}
 }
 @media(prefers-reduced-motion:reduce){.friend-empty svg *{transition:none}}
 
+
+/* Character scenes */
+.vignette{display:grid;justify-items:center;text-align:center;gap:15px;margin:auto;padding:18px;word-break:keep-all}
+.vignette h3{justify-content:center}
+.scene{display:block;width:min(200px,100%);overflow:visible}
+.buddy,.pupils,.bulb,.pencil,.airmail,.paws{transition:transform .35s cubic-bezier(.2,1.45,.4,1),opacity .18s;transform-origin:120px 130px}
+.welcome{gap:12px}
+.welcome strong{font-size:30px}
+.welcome h1{font-size:24px;margin-top:8px}
+.login-action{width:min(280px,100%)}
+.login-action>div{height:114px;overflow:hidden;display:flex;justify-content:center}
+.login-action button{width:100%;position:relative;background:var(--sun);box-shadow:var(--shadow);padding:13px}
+.login{width:168px;height:154px;transform:translateY(29px);transition:transform .4s cubic-bezier(.2,1.4,.35,1)}
+.login .pupils{transition:transform .07s}
+.login .paws{display:none}
+.login-action:has(button:is(:hover,:focus-visible,:active)) .login{transform:translateY(3px)}
+
+.login-action:has(button:is(:hover,:focus-visible,:active)) button:after,
+.login-action:has(button:is(:hover,:focus-visible,:active)) button:before{content:"";position:absolute;top:-11px;width:25px;height:15px;background:var(--sky);border:3px solid var(--ink);border-radius:15px}
+.login-action button:before{left:22%}.login-action button:after{right:22%}
+.box .buddy{transform:translateY(5px) scale(.86)}
+main:has([data-a="addspace"]:is(:hover,:focus-visible,:active)) .box .buddy{transform:translateY(-28px)}
+.idea .pupils{transform:translateY(9px)}
+.idea .bulb{transform-origin:200px 45px;transform:scale(.3);opacity:0}
+.home:has([data-a="create"]:is(:hover,:focus-visible,:active)) .idea{
+ .bulb{transform:none;opacity:1}
+ .pupils{transform:translate(5px,-8px)}
+ .pencil{transform:rotate(-10deg)}
+}
+#friend-search{flex:none;align-self:flex-start;width:min(330px,100%);padding:10px 14px;border:var(--edge);border-radius:12px;background:var(--paper)}
+.friend-row[hidden]{display:none}
+.search-result:not(:empty){margin:auto;width:100%}
+.search .pupils,.search .glass,.lost .pupils{animation:look-around 2.7s ease-in-out infinite}
+@keyframes look-around{0%,100%{translate:-9px 0}50%{translate:8px 0}}
+.offline .buddy{animation:startled .18s 4 alternate}
+@keyframes startled{to{translate:0 -9px}}
+.offline .pupils,.lost .pupils{transform:translateY(7px)}
+.log:has(.plane){display:grid;place-items:center}
+.log .scene{width:min(154px,100%)}
+.log .vignette h3{font-size:16px}
+.ready .airmail{transform:translate(22px,-10px) rotate(-12deg)}
+.ready .pupils{transform:translate(6px,-7px)}
+.ready .paws{transform:translateY(-15px)}
+.flying{position:fixed;z-index:12;pointer-events:none;animation:vanish .65s both}
+.flying .airmail{animation:launch .64s ease-in both}
+@keyframes launch{from{transform:translate(22px,-10px) rotate(-12deg)}to{transform:translate(240px,-300px) rotate(-25deg)}}
+@keyframes vanish{70%{opacity:1}100%{opacity:0}}
+.friend-empty{position:relative}
+.celebrating svg{animation:jump .64s ease-out}
+.celebrating .friend-head,.celebrating .friend-face,.celebrating .friend-smile,.celebrating .friend-joy{transform:none;opacity:1}
+.celebrating .friend-sad{opacity:0}
+.celebrating i{color:#ed5579;position:absolute;top:20%;left:45%;font:32px Arial;animation:love .8s ease-out both}
+.celebrating i:nth-last-child(2){left:12%;top:35%;animation-delay:.08s}
+.celebrating i:last-child{left:80%;top:32%;animation-delay:.16s}
+@keyframes jump{40%{translate:0 -36px}75%{translate:0 1px}88%{translate:0 -7px}}
+@keyframes love{from{transform:scale(.3);opacity:0}30%{opacity:1}to{transform:translateY(-75px);opacity:0}}
+/* The pocket watch and paper are mutually exclusive. */
+.watch,.waiting,.reading .summary{display:none}
+.mascot:is([data-pose=watch],[data-pose=left],[data-pose=right]){
+ .peek-sleep,.peek-lids{visibility:hidden}
+ .peek-head,.peek-eyes{transform:none}
+ .peek-hands{transform:translateY(48px) scaleX(.63)}
+ .peek-sheet{visibility:hidden}
+}
+.mascot[data-pose=watch] .watch{display:block;animation:watch-in .24s ease-out}
+@keyframes watch-in{from{transform:translateY(55px)}}
+.peek-gaze{transition:transform .13s}
+[data-pose=left] .peek-gaze{transform:translate(-11px,-9px)}
+[data-pose=right] .peek-gaze{transform:translate(11px,-9px)}
+.reading .waiting{display:block;padding:14px 0;font-weight:700}
+[data-pose=reading] .peek-gaze{animation:read-lines .42s ease-in-out infinite alternate}
+@keyframes read-lines{from{transform:translate(-8px,-4px)}to{transform:translate(8px,-4px)}}
+.last-tick{stroke-dasharray:50;stroke-dashoffset:50}
+[data-pose=done] .last-tick{stroke-dashoffset:0;transition:stroke-dashoffset .38s}
+.mascot[data-pose=done] .peek-eyes{transform:scaleY(0)}
+.mascot[data-pose=done] .peek-lids{visibility:visible;transform:translateY(146px) scaleY(-1)}
+.mascot[data-pose=done] .peek-head{animation:proud .45s ease-out}
+@keyframes proud{50%{translate:0 -8px}}
+@media(prefers-reduced-motion:reduce){
+ .scene,.scene *,.mascot *,.celebrating *{transition:none!important;animation:none!important}
+}
+
 </style>
 <div id="app"></div>
 <dialog></dialog>
@@ -274,11 +356,11 @@ function render(){
 }
 function renderPage(){
   if(page==='login'){
-    $('#app').innerHTML=`<main class="center dots"><article>${brand}<h1>놓친 회의도 한눈에.</h1><p>대화와 보드를 함께 되짚어 보세요.</p>${btn('friends','','G　 Google로 계속하기','outline')}<small>프로토타입 · 예시 계정으로 입장합니다</small></article></main>`;return
+    $('#app').innerHTML=`<main class="center dots"><article class="welcome"><strong>MeetingPeek</strong><h1>놓친 회의도 한눈에.</h1><p>대화와 보드를 함께 되짚어 보세요.</p><div class="login-action"><div>${character('login')}</div>${btn('friends','','G　 Google로 계속하기','outline')}</div><small>프로토타입 · 예시 계정으로 입장합니다</small></article></main>`;return
   }
   $('#app').innerHTML=`<header>${brand}<span class="grow"></span>${btn('friends','users','친구','friendLink')}${btn('profile','',avatar(me)+'이서윤','','내 프로필')}</header>
-  <main><nav>${spaces.map((s,i)=>btn('space:'+i,'',esc(s.initials),'tile '+(s===space&&page!=='friends'?'selected ':'')+['yellow','blue','green'][i%3],s.name)).join('')}${btn('addspace','plus','','tile dashed','워크스페이스 만들기')}</nav>
-  ${page==='friends'?list(true):room?board():list(false)}</main>`
+  <main><nav>${page==='noSpaces'?'':spaces.map((s,i)=>btn('space:'+i,'',esc(s.initials),'tile '+(s===space&&page!=='friends'?'selected ':'')+['yellow','blue','green'][i%3],s.name)).join('')}${btn('addspace','plus','','tile dashed','워크스페이스 만들기')}</nav>
+  ${specialScreen(page)||(page==='friends'?list(true):room?board():list(false))}</main>`
   if(room){fit();paint();chat()}
   else if(page==='common')chat()
 }
@@ -324,10 +406,11 @@ function lonelyFriend(){
 }
 function list(isFriend){
   const people=isFriend?friends:space.members
+  const search=isFriend&&people.length?'<input type="search" id="friend-search" aria-label="친구 검색" placeholder="친구 이름 검색"><div class="search-result"></div>':''
   return `<section class="home"><div class="row"><h2>${isFriend?'친구 목록':esc(space.name)}</h2>${isFriend?btn('addfriend','plus','친구 추가','primary'):btn('invite','users','멤버 초대','outline')}</div>
   ${isFriend?'':`<div class="tabs">${btn('home','board','회의 목록',page==='home'?'active':'')}${btn('common','chat','공용 채팅',page==='common'?'active':'')}</div>`}
-  <div class="split"><div class="content">${isFriend?people.map(n=>`<div class="item">${avatar(n)}${esc(n)}</div>`).join('')||lonelyFriend():
-  page==='common'?'<div class="conversation"></div>':`<div class="row"><h3>회의 ${space.rooms.length}</h3>${btn('create','plus','새 회의','primary')}</div>${space.rooms.map(([n,t],i)=>`<div class="item">${btn('open:'+i,'board',esc(n),'grow',n)}<small>이서윤 · ${t}</small>${btn('rename:'+i,'pen','','','제목 수정')}${btn('delete:'+i,'trash','','','회의 삭제')}</div>`).join('')||'<p>새 회의를 만들어 보드와 채팅을 시작하세요.</p>'}`}</div>
+  <div class="split"><div class="content">${search}${isFriend?people.map(n=>`<div class="item friend-row">${avatar(n)}${esc(n)}</div>`).join('')||lonelyFriend():
+  page==='common'?'<div class="conversation"></div>':`<div class="row"><h3>회의 ${space.rooms.length}</h3>${btn('create','plus','새 회의','primary')}</div>${space.rooms.map(([n,t],i)=>`<div class="item">${btn('open:'+i,'board',esc(n),'grow',n)}<small>이서윤 · ${t}</small>${btn('rename:'+i,'pen','','','제목 수정')}${btn('delete:'+i,'trash','','','회의 삭제')}</div>`).join('')||vignette('idea','새 회의에서 첫 아이디어를 펼쳐보세요.')}`}</div>
   ${isFriend?'':`<aside><h3>멤버 ${people.length}</h3>${people.map(n=>`<p>${avatar(n)}${esc(n)}</p>`).join('')}</aside>`}</div></section>`
 }
 function board(){
@@ -347,10 +430,10 @@ function mascotArt(){
         <g fill="white" stroke-width="5">
           <circle cx="71" cy="68" r="24"/><circle cx="129" cy="70" r="24"/>
         </g>
-        <g fill="#08152d" stroke="none">
+        <g class="peek-gaze"><g fill="#08152d" stroke="none">
           <circle cx="80" cy="78" r="12"/><circle cx="120" cy="80" r="12"/>
         </g>
-        <g fill="white" stroke="none"><circle cx="84" cy="74" r="3.5"/><circle cx="124" cy="76" r="3.5"/></g>
+        <g fill="white" stroke="none"><circle cx="84" cy="74" r="3.5"/><circle cx="124" cy="76" r="3.5"/></g></g>
       </g>
     </g>
     <g class="peek-sleep" stroke-width="6" fill="none">
@@ -359,8 +442,10 @@ function mascotArt(){
     <g class="peek-sheet">
       <path fill="#fffaf1" d="M12 103Q12 96 20 96H180Q188 96 188 104V164L158 193H20Q12 193 12 185Z"/>
       <path fill="#ffdf75" d="M158 193V173Q158 164 168 164H188Z"/>
-      <path fill="none" stroke-width="8" d="M35 122l10 10 19-21M35 159l10 10 19-21M82 118h79M82 131h50M82 154h73M82 167h49"/>
+      <path fill="none" stroke-width="8" d="M35 122l10 10 19-21M82 118h79M82 131h50M82 154h73M82 167h49"/>
+      <path class="last-tick" fill="none" stroke-width="8" d="M35 159l10 10 19-21"/>
     </g>
+    ${pocketWatch()}
     <g class="peek-hands" stroke-width="5">
       <path id="peek-paw" d="M24 98C12 97 14 79 30 82C51 76 59 104 46 105Q40 105 40 98Q38 110 29 104Q24 101 26 94"/>
       <use href="#peek-paw" transform="translate(200 0) scale(-1 1)"/>
@@ -375,20 +460,29 @@ function assistantPanel(){
     </button>
     <section hidden id="catchup" aria-label="AI 캐치업 요약">
       <div class="row">${icon('spark')}<b class="grow">AI 캐치업</b><small>예시</small>${btn('dismiss','close','','','요약 닫기')}</div>
-      ${room.demo?`<h3>놓친 논의, 정리해 왔어요!</h3>
+      <div class="waiting" role="status">회의 기록을 읽고 있어요…</div>
+    <div class="summary">${room.demo?`<h3>놓친 논의, 정리해 왔어요!</h3>
       <small>항목을 누르면 그때의 대화와 보드로 이동해요.</small>
       ${summary.map((m,i)=>btn('past:'+i,'','<time>'+messages()[i][1]+'</time><span>'+m+'</span>'+icon('back'),'source',m+' 근거 보기')).join('')}`:
-      '<p>이 회의에는 아직 요약이 없어요. ‘첫 진입 플로우 설계’ 회의에서 캐치업 예시를 볼 수 있어요.</p>'}
+      '<p>이 회의에는 아직 요약이 없어요. ‘첫 진입 플로우 설계’ 회의에서 캐치업 예시를 볼 수 있어요.</p>'}</div>
     </section>
   </div>`
 }
 function toggleAssistant(open){
   const panel=$('#catchup')
-  if(!panel)return
+  if(!panel||panel.hidden===!open)return
+  clearTimeout(summaryDelay)
   panel.hidden=!open
+  panel.classList.toggle('reading',open&&!!room.demo)
+  if(open&&room.demo)summaryDelay=setTimeout(()=>{
+    if(!panel.isConnected||panel.hidden)return
+    panel.classList.remove('reading')
+    pose()
+  },1000)
   review.sync()
   $('.mascot').setAttribute('aria-expanded',String(open))
   if(open&&timer)seek(past)
+  pose()
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#catchup:not([hidden])')){
@@ -400,7 +494,7 @@ document.addEventListener('pointerdown',e=>{
 })
 function chat(){
   $('.conversation').innerHTML=`<div class="row heading"><h3>${icon('chat')}${room?'회의':'공용'} 채팅</h3><small>${messages().length}</small></div>
-  <div class="log">${messages().length?'<div class="date">오늘</div>':'<p>첫 메시지를 보내 보세요.</p>'}
+  <div class="log">${messages().length?'<div class="date">오늘</div>':vignette('plane','첫 메시지를 보내 보세요.')}
   ${messages().map(([n,t,m],i)=>`<div class="msg ${n===me?'mine':''}">${avatar(n)}<div><b>${esc(n)}</b> <small>${t}</small>${room?btn('past:'+i,'',esc(m),'bubble',t+' 보드 보기'):`<div class="bubble">${esc(m)}</div>`}</div></div>`).join('')}</div>
   ${room?'<small class="hint">메시지를 누르면 당시 보드가 열려요</small>':''}
   <form id="send"><input aria-label="메시지" placeholder="메시지 입력..." maxlength="400" required><button aria-label="전송" class="primary">${icon('send')}</button></form>`
@@ -462,7 +556,9 @@ for(const r of samples){
 }
 function seek(i,playing=false){
   if(!playing||i===events().length){clearInterval(timer);timer=null}
+  const move=i-(past<0?events().length:past)
   past=i
+  pose(move)
   paint();$('.log').scrollTop=99999
 }
 document.oninput=e=>{if(e.target.type==='range')seek(+e.target.value)}
@@ -490,6 +586,7 @@ document.addEventListener('submit',e=>{
   e.preventDefault();const m=e.target.querySelector('input').value.trim()
   if(!m)return
   const time=now()
+  if(!messages().length)launchPlane()
   messages().push([me,time,m])
   if(room){room[1]=time;record(room,'채팅',time,room[2],messages().length-1)}
   chat();if(room)seek(-1);$('.log').scrollTop=99999;$('#send input').focus()
@@ -505,8 +602,13 @@ document.onclick=e=>{
     case 'home':case 'common':case 'login':case 'friends':return go(key)
     case 'space':space=spaces[i];return go('home')
     case 'open':return go('room',space.rooms[i])
+    case 'clearsearch':$('#friend-search').value='';searchFriends('');return $('#friend-search').focus()
+    case 'reconnect':return go('room',samples.find(r=>r.demo)||samples[0])
     case 'addspace':return ask('워크스페이스 이름',n=>{space={name:n,initials:n.slice(0,2),members:[me],rooms:[],messages:[]};spaces.push(space);go('home')})
-    case 'addfriend':return ask('친구 이름 · 데모',n=>{if(!friends.includes(n)&&n!==me)friends.push(n);render()})
+    case 'addfriend':return ask('친구 이름 · 데모',n=>{if(friends.includes(n)||n===me)return
+      friends.push(n)
+      if(friends.length===1)celebrate()
+      else render()})
     case 'invite':return modal('친구 초대',friends.map((n,j)=>space.members.includes(n)?'<p>'+esc(n)+' · 참여 중</p>':btn('join:'+j,'plus',esc(n),'outline',n)).join('')+btn('friends','users','친구 목록'))
     case 'join':space.members.push(friends[i]);return render()
     case 'create':return ask('새 회의 제목',n=>{space.rooms.unshift([n,now(),[],[]]);go('room',space.rooms[0])})
@@ -565,6 +667,110 @@ document.onpointerdown=e=>{
 }
 document.onpointercancel=()=>document.onpointerup?.()
 </script>
+<script>// Small illustrations share the same face, with a different prop for each scene.
+function character(kind){
+  const props={
+    box:'<path fill="#ffcf88" d="M31 124h178v64l-89 18-89-18z"/><path fill="#ffe2ae" d="M31 124l-19 27 85 13 23-30 20 30 87-13-18-27z"/><path d="M120 134v71" fill="none"/>',
+    idea:'<path fill="#fff" d="M57 135l114-9 19 60-126 12z"/><path d="M88 158l46-4m-42 20 26-2" fill="none"/><g class="pencil"><path fill="var(--sun)" d="M138 163l13-29 51-48 13 14-51 49z"/><path d="M151 134l13 15m18-44 13 14"/></g>',
+    plane:'<g class="airmail"><path fill="white" d="M65 130l154-55-61 102-32-28-18 18 1-24z"/><path fill="#d3efff" d="M109 143l110-68-93 74-18 18z"/></g>',
+    search:'<g class="glass"><path stroke-width="17" d="M182 123l36 37"/><circle cx="156" cy="93" r="42" fill="#fff" fill-opacity=".27" stroke-width="9"/><path stroke="white" fill="none" d="M131 87q2-11 15-15"/></g>',
+    offline:'<g fill="none" stroke-width="8"><path d="M10 193q22-34 69-30M230 193q-22-34-69-30"/></g><path fill="white" d="M63 148h32v31H63zM145 148h32v31h-32z"/><path d="M95 155h12m-12 15h12M114 153l7-11m5 19 10-8" fill="none"/>',
+    lost:'<path fill="#fffaf0" d="M39 112l52 16 57-16 53 16v73l-53-16-57 16-52-16z"/><path d="M91 128v73m57-89v73" fill="none" opacity=".42"/><path fill="none" stroke-dasharray="5 8" d="M55 170Q63 120 95 160T168 146"/><path fill="var(--pink)" d="M178 142q-24 28 0 35 24-7 0-35Z"/><circle cx="178" cy="165" r="3"/>',
+    login:''
+  }
+  return `<svg class="scene ${kind}" aria-hidden="true" viewBox="0 0 240 220" stroke="var(--ink)" stroke-width="5" fill="var(--sky)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="120" cy="196" rx="87" ry="11" fill="var(--ink)" stroke="none" opacity=".1"/>
+    ${kind==='box'?'<path fill="#ce8a54" d="M31 124l28-35h122l28 35-89 35z"/>':''}
+    <g class="buddy">
+      <path d="M45 112C45 13 195 13 195 112Q202 194 120 193T45 112Z"/>
+      <g fill="white" stroke-width="4"><circle cx="92" cy="94" r="25"/><circle cx="148" cy="94" r="25"/></g>
+      <g class="pupils" stroke="none" fill="var(--ink)">
+        <circle cx="96" cy="96" r="13"/><circle cx="144" cy="96" r="13"/>
+        <g fill="white"><circle cx="100" cy="91" r="4"/><circle cx="148" cy="91" r="4"/></g>
+      </g>
+      ${kind==='offline'||kind==='lost'?'<ellipse cx="120" cy="128" rx="6" ry="8" fill="white"/>':'<path d="M111 125q9 10 18 0" fill="none"/>'}
+    </g>
+    ${props[kind]}
+    ${kind==='idea'?'<g class="bulb" fill="var(--sun)"><path d="M190 62c0-14-12-15-12-29a22 22 0 0 1 44 0c0 14-12 15-12 29z"/><path d="M193 71h14M164 27l-8-4m74 24 7 4M168 49l-9 5" /></g>':''}
+    ${kind==='lost'?'<path d="M196 42q1-23 22-15t-7 32v6m0 13v1" fill="none" stroke-width="8"/>':''}
+    <g class="paws"><path d="M52 133c-11-14 14-31 26-11 8 17-17 22-26 11Z"/><path d="M188 133c11-14-14-31-26-11-8 17 17 22 26 11Z"/></g>
+  </svg>`
+}
+function vignette(kind,title,action=''){
+  return `<div class="vignette">${character(kind)}<h3>${title}</h3>${action}</div>`
+}
+function specialScreen(key){
+  const back=btn('home','back','워크스페이스로','outline')
+  if(key==='noSpaces')return vignette('box','아직 워크스페이스가 없어요.',btn('addspace','plus','워크스페이스 만들기','primary'))
+  if(key==='offline')return vignette('offline','연결이 끊겼어요.',btn('reconnect','undo','다시 연결','primary'))
+  if(key==='lost')return vignette('lost','404 · 페이지를 찾을 수 없어요.',back)
+  return ''
+}
+function searchFriends(value){
+  const query=value.trim().toLowerCase()
+  let found=false
+  document.querySelectorAll('.friend-row').forEach(row=>{
+    row.hidden=!row.textContent.toLowerCase().includes(query)
+    found ||= !row.hidden
+  })
+  $('.search-result').innerHTML=found?'':vignette('search','검색 결과가 없어요.',btn('clearsearch','','검색어 지우기','outline'))
+  review.sync()
+}
+document.addEventListener('input',e=>{
+  if(e.target.id==='friend-search')searchFriends(e.target.value)
+  if(e.target.matches('#send input'))$('.conversation').classList.toggle('ready',!!e.target.value.trim())
+})
+document.addEventListener('pointermove',e=>{
+  if(page!=='login')return
+  const eyes=$('.login .pupils')
+  if(!eyes)return
+  const b=eyes.closest('svg').getBoundingClientRect()
+  const dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height*.44
+  const scale=9/Math.max(50,Math.hypot(dx,dy))
+  eyes.style.transform=`translate(${dx*scale}px,${dy*scale}px)`
+})
+function celebrate(){
+  const box=$('.friend-empty')
+  if(!box||matchMedia('(prefers-reduced-motion: reduce)').matches)return render()
+  box.classList.add('celebrating')
+  box.querySelector('p').textContent='첫 친구가 생겼어요!'
+  box.insertAdjacentHTML('beforeend','<i>♥</i><i>♥</i><i>♥</i>')
+  setTimeout(()=>{if(box.isConnected)render()},850)
+}
+function launchPlane(){
+  const scene=$('.log .plane')
+  if(!scene||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const b=scene.getBoundingClientRect()
+  const ghost=scene.cloneNode(true)
+  Object.assign(ghost.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px'})
+  ghost.classList.add('flying')
+  document.body.append(ghost)
+  setTimeout(()=>ghost.remove(),720)
+}
+
+// One active pose. Detached controls never receive delayed updates.
+let poseDelay,summaryDelay
+function pose(direction=0){
+  clearTimeout(poseDelay)
+  const buddy=$('.mascot')
+  if(!buddy)return
+  const panel=$('#catchup')
+  if(!panel.hidden)buddy.dataset.pose=panel.classList.contains('reading')?'reading':'done'
+  else if(past<0)buddy.dataset.pose='sleep'
+  else if(direction){
+    buddy.dataset.pose=direction>0?'right':'left'
+    poseDelay=setTimeout(()=>{if(buddy.isConnected)pose()},380)
+  }else buddy.dataset.pose='watch'
+}
+function pocketWatch(){
+  return `<g class="watch" fill="var(--sun)" stroke-width="6">
+    <path d="M38 135Q7 196 61 186T98 125" fill="none" stroke-width="5"/>
+    <circle cx="100" cy="103" r="10"/><circle cx="100" cy="150" r="41"/>
+    <circle cx="100" cy="150" r="32" fill="#fffdf7" stroke-width="4"/>
+    <path d="M100 126v4m0 40v4m-24-24h4m40 0h4M100 135v15l14 8" fill="none"/>
+  </g>`
+}
+</script>
 <script>// Share only whitelisted design settings and sample screens.
 const review = (() => {
   const colors = {sun:'강조',sky:'하늘',mint:'민트',pink:'메모',paper:'배경',ink:'선과 글자'}
@@ -579,7 +785,8 @@ const review = (() => {
   const screens = {
     room:'회의 보드',catchup:'AI 캐치업',home:'워크스페이스',common:'공용 채팅',
     friends:'친구 목록',login:'로그인',noFriends:'친구 없음',noRooms:'회의 없음',
-    blank:'빈 회의',replay:'회의 복기 UX'
+    blank:'빈 회의',replay:'회의 복기 UX',noSpaces:'워크스페이스 없음',
+    search:'검색 결과 없음',offline:'연결 끊김',lost:'404 페이지',history:'과거 시점'
   }
   const panel=document.createElement('section')
   panel.id='review'
@@ -623,20 +830,24 @@ const review = (() => {
   }
   function show(key){
     if(!Object.hasOwn(screens,key))key='room'
+    if(key==='noFriends')emptyFriends.length=0
     friends=key==='noFriends'?emptyFriends:regularFriends
     space=spaces[key==='noRooms'?1:0]
-    const target={noFriends:'friends',noRooms:'home',catchup:'room',blank:'room',replay:'room'}[key]||key
+    const target={search:'friends',history:'room',noFriends:'friends',noRooms:'home',catchup:'room',blank:'room',replay:'room'}[key]||key
     go(target,target==='room'?demoRooms[key==='blank'?2:key==='replay'?1:0]:null)
+    if(key==='search'){$('#friend-search').value='윤하';searchFriends('윤하')}
+    if(key==='history')seek(4)
     if(key==='catchup')toggleAssistant(true)
     sync()
   }
   function current(){
-    if(page==='friends')return friends===emptyFriends?'noFriends':'friends'
+    if($('.search-result .vignette'))return 'search'
+    if(page==='friends')return friends===emptyFriends&&!friends.length?'noFriends':'friends'
     if(page==='home'&&space===spaces[1])return 'noRooms'
     if(!room)return page
     if(room===demoRooms[2])return 'blank'
     if(room===demoRooms[1])return 'replay'
-    return room.demo&&$('#catchup')?.hidden===false?'catchup':'room'
+    return room.demo&&$('#catchup')?.hidden===false?'catchup':past>=0?'history':'room'
   }
   function sync(){
     select.value=current()

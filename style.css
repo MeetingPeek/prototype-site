@@ -215,3 +215,85 @@ aside.conversation{width:100%;height:530px;border:0;border-top:var(--edge)}
 }
 @media(prefers-reduced-motion:reduce){.friend-empty svg *{transition:none}}
 
+
+/* Character scenes */
+.vignette{display:grid;justify-items:center;text-align:center;gap:15px;margin:auto;padding:18px;word-break:keep-all}
+.vignette h3{justify-content:center}
+.scene{display:block;width:min(200px,100%);overflow:visible}
+.buddy,.pupils,.bulb,.pencil,.airmail,.paws{transition:transform .35s cubic-bezier(.2,1.45,.4,1),opacity .18s;transform-origin:120px 130px}
+.welcome{gap:12px}
+.welcome strong{font-size:30px}
+.welcome h1{font-size:24px;margin-top:8px}
+.login-action{width:min(280px,100%)}
+.login-action>div{height:114px;overflow:hidden;display:flex;justify-content:center}
+.login-action button{width:100%;position:relative;background:var(--sun);box-shadow:var(--shadow);padding:13px}
+.login{width:168px;height:154px;transform:translateY(29px);transition:transform .4s cubic-bezier(.2,1.4,.35,1)}
+.login .pupils{transition:transform .07s}
+.login .paws{display:none}
+.login-action:has(button:is(:hover,:focus-visible,:active)) .login{transform:translateY(3px)}
+
+.login-action:has(button:is(:hover,:focus-visible,:active)) button:after,
+.login-action:has(button:is(:hover,:focus-visible,:active)) button:before{content:"";position:absolute;top:-11px;width:25px;height:15px;background:var(--sky);border:3px solid var(--ink);border-radius:15px}
+.login-action button:before{left:22%}.login-action button:after{right:22%}
+.box .buddy{transform:translateY(5px) scale(.86)}
+main:has([data-a="addspace"]:is(:hover,:focus-visible,:active)) .box .buddy{transform:translateY(-28px)}
+.idea .pupils{transform:translateY(9px)}
+.idea .bulb{transform-origin:200px 45px;transform:scale(.3);opacity:0}
+.home:has([data-a="create"]:is(:hover,:focus-visible,:active)) .idea{
+ .bulb{transform:none;opacity:1}
+ .pupils{transform:translate(5px,-8px)}
+ .pencil{transform:rotate(-10deg)}
+}
+#friend-search{flex:none;align-self:flex-start;width:min(330px,100%);padding:10px 14px;border:var(--edge);border-radius:12px;background:var(--paper)}
+.friend-row[hidden]{display:none}
+.search-result:not(:empty){margin:auto;width:100%}
+.search .pupils,.search .glass,.lost .pupils{animation:look-around 2.7s ease-in-out infinite}
+@keyframes look-around{0%,100%{translate:-9px 0}50%{translate:8px 0}}
+.offline .buddy{animation:startled .18s 4 alternate}
+@keyframes startled{to{translate:0 -9px}}
+.offline .pupils,.lost .pupils{transform:translateY(7px)}
+.log:has(.plane){display:grid;place-items:center}
+.log .scene{width:min(154px,100%)}
+.log .vignette h3{font-size:16px}
+.ready .airmail{transform:translate(22px,-10px) rotate(-12deg)}
+.ready .pupils{transform:translate(6px,-7px)}
+.ready .paws{transform:translateY(-15px)}
+.flying{position:fixed;z-index:12;pointer-events:none;animation:vanish .65s both}
+.flying .airmail{animation:launch .64s ease-in both}
+@keyframes launch{from{transform:translate(22px,-10px) rotate(-12deg)}to{transform:translate(240px,-300px) rotate(-25deg)}}
+@keyframes vanish{70%{opacity:1}100%{opacity:0}}
+.friend-empty{position:relative}
+.celebrating svg{animation:jump .64s ease-out}
+.celebrating .friend-head,.celebrating .friend-face,.celebrating .friend-smile,.celebrating .friend-joy{transform:none;opacity:1}
+.celebrating .friend-sad{opacity:0}
+.celebrating i{color:#ed5579;position:absolute;top:20%;left:45%;font:32px Arial;animation:love .8s ease-out both}
+.celebrating i:nth-last-child(2){left:12%;top:35%;animation-delay:.08s}
+.celebrating i:last-child{left:80%;top:32%;animation-delay:.16s}
+@keyframes jump{40%{translate:0 -36px}75%{translate:0 1px}88%{translate:0 -7px}}
+@keyframes love{from{transform:scale(.3);opacity:0}30%{opacity:1}to{transform:translateY(-75px);opacity:0}}
+/* The pocket watch and paper are mutually exclusive. */
+.watch,.waiting,.reading .summary{display:none}
+.mascot:is([data-pose=watch],[data-pose=left],[data-pose=right]){
+ .peek-sleep,.peek-lids{visibility:hidden}
+ .peek-head,.peek-eyes{transform:none}
+ .peek-hands{transform:translateY(48px) scaleX(.63)}
+ .peek-sheet{visibility:hidden}
+}
+.mascot[data-pose=watch] .watch{display:block;animation:watch-in .24s ease-out}
+@keyframes watch-in{from{transform:translateY(55px)}}
+.peek-gaze{transition:transform .13s}
+[data-pose=left] .peek-gaze{transform:translate(-11px,-9px)}
+[data-pose=right] .peek-gaze{transform:translate(11px,-9px)}
+.reading .waiting{display:block;padding:14px 0;font-weight:700}
+[data-pose=reading] .peek-gaze{animation:read-lines .42s ease-in-out infinite alternate}
+@keyframes read-lines{from{transform:translate(-8px,-4px)}to{transform:translate(8px,-4px)}}
+.last-tick{stroke-dasharray:50;stroke-dashoffset:50}
+[data-pose=done] .last-tick{stroke-dashoffset:0;transition:stroke-dashoffset .38s}
+.mascot[data-pose=done] .peek-eyes{transform:scaleY(0)}
+.mascot[data-pose=done] .peek-lids{visibility:visible;transform:translateY(146px) scaleY(-1)}
+.mascot[data-pose=done] .peek-head{animation:proud .45s ease-out}
+@keyframes proud{50%{translate:0 -8px}}
+@media(prefers-reduced-motion:reduce){
+ .scene,.scene *,.mascot *,.celebrating *{transition:none!important;animation:none!important}
+}
+
