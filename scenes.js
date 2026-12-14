@@ -81,12 +81,30 @@ function launchPlane(){
 
 // One active pose. Detached controls never receive delayed updates.
 let poseDelay,summaryDelay
+let scrubPointer=null
+function startScrub(e){
+  if(!e.isPrimary||e.button!==0||e.target.disabled)return
+  scrubPointer=e.pointerId
+  if(timer)seek(past)
+  else pose()
+}
+function finishScrub(e){
+  if(scrubPointer===null||(e.type!=='blur'&&e.pointerId!==scrubPointer))return
+  scrubPointer=null
+  pose()
+}
+window.addEventListener('pointerup',finishScrub,true)
+window.addEventListener('pointercancel',finishScrub,true)
+window.addEventListener('blur',finishScrub)
 function pose(direction=0){
   clearTimeout(poseDelay)
   const buddy=$('.mascot')
   if(!buddy)return
   const panel=$('#catchup')
   if(!panel.hidden)buddy.dataset.pose=panel.classList.contains('reading')?'reading':'done'
+  else if(scrubPointer!==null||timer){
+    buddy.dataset.pose=direction>0?'right':direction<0?'left':'awake'
+  }
   else if(past<0)buddy.dataset.pose='sleep'
   else if(direction){
     buddy.dataset.pose=direction>0?'right':'left'

@@ -273,7 +273,7 @@ main:has([data-a="addspace"]:is(:hover,:focus-visible,:active)) .box .buddy{tran
 @keyframes love{from{transform:scale(.3);opacity:0}30%{opacity:1}to{transform:translateY(-75px);opacity:0}}
 /* The pocket watch and paper are mutually exclusive. */
 .watch,.waiting,.reading .summary{display:none}
-.mascot:is([data-pose=watch],[data-pose=left],[data-pose=right]){
+.mascot:is([data-pose=awake],[data-pose=watch],[data-pose=left],[data-pose=right]){
  .peek-sleep,.peek-lids{visibility:hidden}
  .peek-head,.peek-eyes{transform:none}
  .peek-hands{transform:translateY(48px) scaleX(.63)}

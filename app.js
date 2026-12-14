@@ -295,7 +295,7 @@ document.ondblclick=e=>{
   ask('내용 수정',v=>{if(obj[2]===v)return;checkpoint();obj[2]=v;save('내용 수정')},obj[2])
 }
 document.onpointerdown=e=>{
-  if(e.target.matches('.scrubber input')&&timer)seek(past)
+  if(e.target.matches('.scrubber input'))startScrub(e)
   const p=e.target.closest('#paper')
   if(!p||past>=0||e.button)return
   const el=e.target.closest('[data-id]'),r=p.getBoundingClientRect(),s=r.width/840
