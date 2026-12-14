@@ -2,10 +2,10 @@ const $=s=>document.querySelector(s), dialog=$('dialog')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const icon=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`
 const btn=(action,k,label='',cls='',tip=label)=>`<button type="button" data-a="${action}" class="${cls}" title="${esc(tip)}" aria-label="${esc(tip)}">${k?icon(k):''}${label}</button>`
-const avatar=n=>`<i class="avatar ${n==='김하늘'?'blue':'yellow'}">${esc(n.slice(-2))}</i>`
+const avatar=n=>`<i class="avatar ${n==='이서윤'?'blue':'yellow'}">${esc(n.slice(-2))}</i>`
 const brand='<strong><img src="logo.png" alt="">MeetingPeek</strong>'
 let space=spaces[0],room=samples[0],page='room',past=-1,tool='mouse',timer,zoom=1
-const me='김하늘',messages=()=>room?room[3]:space.messages
+const me='이서윤',messages=()=>room?room[3]:space.messages
 function go(next,r=null){
   clearInterval(timer);timer=null;past=-1;tool='mouse';zoom=1;room=r;page=next;dialog.close();render()
 }
@@ -13,7 +13,7 @@ function render(){
   if(page==='login'){
     $('#app').innerHTML=`<main class="center dots"><article>${brand}<h1>놓친 회의도 한눈에.</h1><p>대화와 보드를 함께 되짚어 보세요.</p>${btn('friends','','G　 Google로 계속하기','outline')}<small>프로토타입 · 예시 계정으로 입장합니다</small></article></main>`;return
   }
-  $('#app').innerHTML=`<header>${brand}<span class="grow"></span>${btn('friends','users','친구','friendLink')}${btn('profile','',avatar(me)+'김하늘','','내 프로필')}</header>
+  $('#app').innerHTML=`<header>${brand}<span class="grow"></span>${btn('friends','users','친구','friendLink')}${btn('profile','',avatar(me)+'이서윤','','내 프로필')}</header>
   <main><nav>${spaces.map((s,i)=>btn('space:'+i,'',esc(s.initials),'tile '+(s===space&&page!=='friends'?'selected ':'')+['yellow','blue','green'][i%3],s.name)).join('')}${btn('addspace','plus','','tile dashed','워크스페이스 만들기')}</nav>
   ${page==='friends'?list(true):room?board():list(false)}</main>`
   if(room){fit();paint();chat()}
@@ -24,7 +24,7 @@ function list(isFriend){
   return `<section class="home"><div class="row"><h2>${isFriend?'친구 목록':esc(space.name)}</h2>${isFriend?btn('addfriend','plus','친구 추가','primary'):btn('invite','users','멤버 초대','outline')}</div>
   ${isFriend?'':`<div class="tabs">${btn('home','board','회의 목록',page==='home'?'active':'')}${btn('common','chat','공용 채팅',page==='common'?'active':'')}</div>`}
   <div class="split"><div class="content">${isFriend?people.map(n=>`<div class="item">${avatar(n)}${esc(n)}</div>`).join('')||'<p>아직 친구가 없어요. 첫 친구를 추가해 보세요.</p>':
-  page==='common'?'<div class="conversation"></div>':`<div class="row"><h3>회의 ${space.rooms.length}</h3>${btn('create','plus','새 회의','primary')}</div>${space.rooms.map(([n,t],i)=>`<div class="item">${btn('open:'+i,'board',esc(n),'grow',n)}<small>김하늘 · ${t}</small>${btn('rename:'+i,'pen','','','제목 수정')}${btn('delete:'+i,'trash','','','회의 삭제')}</div>`).join('')||'<p>새 회의를 만들어 보드와 채팅을 시작하세요.</p>'}`}</div>
+  page==='common'?'<div class="conversation"></div>':`<div class="row"><h3>회의 ${space.rooms.length}</h3>${btn('create','plus','새 회의','primary')}</div>${space.rooms.map(([n,t],i)=>`<div class="item">${btn('open:'+i,'board',esc(n),'grow',n)}<small>이서윤 · ${t}</small>${btn('rename:'+i,'pen','','','제목 수정')}${btn('delete:'+i,'trash','','','회의 삭제')}</div>`).join('')||'<p>새 회의를 만들어 보드와 채팅을 시작하세요.</p>'}`}</div>
   ${isFriend?'':`<aside><h3>멤버 ${people.length}</h3>${people.map(n=>`<p>${avatar(n)}${esc(n)}</p>`).join('')}</aside>`}</div></section>`
 }
 function board(){
@@ -196,7 +196,7 @@ document.onclick=e=>{
   const [key,id]=a.split(':'),i=+id
   dialog.close()
   switch(key){
-    case 'profile':return modal('김하늘',btn('login','logout','로그아웃','outline'))
+    case 'profile':return modal('이서윤',btn('login','logout','로그아웃','outline'))
     case 'close':return
     case 'home':case 'common':case 'login':case 'friends':return go(key)
     case 'space':space=spaces[i];return go('home')
