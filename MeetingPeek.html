@@ -159,6 +159,41 @@ nav{width:100%;height:54px;flex-direction:row;padding:0 12px;border:0;border-bot
 aside.conversation{width:100%;height:530px;border:0;border-top:var(--edge)}
 .tools{top:12px;gap:1px}.timeline{width:94%;bottom:12px}.split{display:block;overflow:auto}.content{padding-right:0}.split aside{width:100%;border:0;padding:18px 0}.item{gap:0}.item small{display:none}
 }
+/* Design review controls stay readable independently of the demo theme. */
+:root{--edge:var(--edgeWidth,2px) solid var(--ink);--shadow:var(--depth,3px) var(--depth,3px) var(--ink)}
+[data-depth] :is(.card:not(.plain),article,dialog,#catchup){box-shadow:var(--shadow)}
+[data-edgewidth] :is(.card:not(.plain),.bubble){border-width:var(--edgeWidth)}
+[data-radius] :is(.card,.bubble,.tools,.timeline,.tile,form,article,dialog,#catchup,.primary,.outline,.active,.source){border-radius:var(--radius)}
+[data-size] #app{font-size:var(--size)}
+[data-size] :is(.msg,.source,.timeline){font-size:calc(var(--size) - 1px)}
+[data-size] .card{font-size:calc(var(--size) + 7px)}
+[data-size] .card.pink{font-size:calc(var(--size) + 5px)}
+[data-size] #app h2{font-size:calc(var(--size) + 6px)}
+[data-size] #app h3{font-size:calc(var(--size) + 3px)}
+.review-launch,#review{font:14px/1.45 "Malgun Gothic",sans-serif;color:#0a1831;letter-spacing:-.035em}
+.review-launch{border:1.5px solid #0a1831;background:#fff6d6;font-weight:700;gap:6px;padding:7px 10px;white-space:nowrap}
+#app>.review-launch{position:absolute;top:14px;right:16px;z-index:5}
+#review{position:fixed;z-index:10;right:14px;top:76px;width:min(316px,100vw - 28px);max-height:calc(100dvh - 94px);overflow:auto;background:white;padding:16px 18px;border:2px solid #0a1831;border-radius:18px;box-shadow:4px 4px #0a1831}
+#review kbd{font:12px monospace;background:#f0f3f7;padding:4px 6px;border-radius:5px}
+#review-close{padding:4px}
+.screen-label{display:block;margin-top:16px;font-weight:bold}
+#review select,#review-url{width:100%;font:inherit;margin-top:6px;color:inherit;border:1px solid #aeb8c7;border-radius:9px;background:white;padding:9px}
+.palette{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 4px;border-block:1px solid #dfe5ed;padding:16px 0;margin:16px 0}
+.palette label{display:flex;gap:5px;align-items:center;font-size:12px;cursor:pointer}
+.palette input{cursor:pointer;width:28px;height:28px;padding:0;border:0;background:none}
+.palette input::-webkit-color-swatch-wrapper{padding:0}
+.palette input::-webkit-color-swatch{border:1.5px solid #0a1831;border-radius:9px}
+.tuning{display:grid;grid-template-columns:62px 1fr 36px;gap:8px;align-items:center;margin:13px 0}
+.tuning input{min-width:0;width:100%;cursor:pointer;accent-color:#0a1831}
+.tuning output{text-align:right;font-variant-numeric:tabular-nums}
+#review .actions{margin:20px 0 10px}
+#review-copy{flex:1;background:#ffdf75;border:2px solid #0a1831}
+#review-copy:hover{background:#ffe99f}
+#review small{display:block;text-align:center}
+@media(min-width:1180px){body.reviewing{padding-right:344px}.reviewing #app>.review-launch{right:360px}}
+@media(max-width:900px){.review-launch span{display:none}}
+@media(max-width:740px){#review{top:60px;max-height:calc(100dvh - 77px)}.review-launch{padding:6px}}
+
 </style>
 <div id="app"></div>
 <dialog></dialog>
@@ -209,6 +244,10 @@ function go(next,r=null){
   clearInterval(timer);timer=null;past=-1;tool='mouse';zoom=1;room=r;page=next;dialog.close();render()
 }
 function render(){
+  renderPage()
+  review.mount()
+}
+function renderPage(){
   if(page==='login'){
     $('#app').innerHTML=`<main class="center dots"><article>${brand}<h1>놓친 회의도 한눈에.</h1><p>대화와 보드를 함께 되짚어 보세요.</p>${btn('friends','','G　 Google로 계속하기','outline')}<small>프로토타입 · 예시 계정으로 입장합니다</small></article></main>`;return
   }
@@ -282,6 +321,7 @@ function toggleAssistant(open){
   const panel=$('#catchup')
   if(!panel)return
   panel.hidden=!open
+  review.sync()
   $('.mascot').setAttribute('aria-expanded',String(open))
   if(open&&timer)seek(past)
 }
@@ -291,7 +331,7 @@ document.addEventListener('keydown',e=>{
   }
 })
 document.addEventListener('pointerdown',e=>{
-  if(!e.target.closest('.helper'))toggleAssistant(false)
+  if(!e.target.closest('.helper,#review,.review-launch'))toggleAssistant(false)
 })
 function chat(){
   $('.conversation').innerHTML=`<div class="row heading"><h3>${icon('chat')}${room?'회의':'공용'} 채팅</h3><small>${messages().length}</small></div>
@@ -459,6 +499,142 @@ document.onpointerdown=e=>{
   }
 }
 document.onpointercancel=()=>document.onpointerup?.()
-render()
+</script>
+<script>// Share only whitelisted design settings and sample screens.
+const review = (() => {
+  const colors = {sun:'강조',sky:'하늘',mint:'민트',pink:'메모',paper:'배경',ink:'선과 글자'}
+  const ranges = {
+    edgeWidth:['선 두께',1,5,2],radius:['둥글기',0,26,10],
+    depth:['그림자',0,8,3],size:['글자 크기',12,20,15]
+  }
+  const root = document.documentElement
+  const defaults = Object.fromEntries(Object.keys(colors).map(k=>[k,getComputedStyle(root).getPropertyValue('--'+k).trim()]))
+  for(const [k,def] of Object.entries(ranges)) defaults[k]=def[3]
+  const demoRooms = [...samples], regularFriends=friends, emptyFriends=[]
+  const screens = {
+    room:'회의 보드',catchup:'AI 캐치업',home:'워크스페이스',common:'공용 채팅',
+    friends:'친구 목록',login:'로그인',noFriends:'친구 없음',noRooms:'회의 없음',
+    blank:'빈 회의',replay:'회의 복기 UX'
+  }
+  const panel=document.createElement('section')
+  panel.id='review'
+  panel.setAttribute('aria-label','디자인 검토')
+  panel.hidden=true
+  panel.innerHTML=`
+    <div class="row"><h3 class="grow">디자인 검토</h3><kbd>Shift + D</kbd>
+      <button id="review-close" aria-label="검토 닫기">${icon('close')}</button></div>
+    <label class="screen-label">화면과 상태
+      <select id="review-screen">${Object.entries(screens).map(([key,title])=>`<option value="${key}">${title}</option>`).join('')}</select>
+    </label>
+    <div class="palette">${Object.entries(colors).map(([k,title])=>`<label><input type="color" name="${k}" aria-label="${title}">${title}</label>`).join('')}</div>
+    ${Object.entries(ranges).map(([k,[title,min,max]])=>`<label class="tuning">${title}<input type="range" name="${k}" min="${min}" max="${max}" aria-label="${title}"><output></output></label>`).join('')}
+    <div class="row actions"><button id="review-reset">초기화</button><button id="review-copy">공유 링크 복사</button></div>
+    <small role="status"></small><input hidden readonly aria-label="공유 주소" id="review-url">
+  `
+  document.body.append(panel)
+  const fields=[...panel.querySelectorAll('[name]')]
+  const select=$('#review-screen'),status=panel.querySelector('small'),urlBox=$('#review-url')
+  function clearStatus(){
+    status.textContent='디자인과 예시 화면만 공유돼요.'
+    urlBox.hidden=true
+  }
+  function apply(field){
+    const k=field.name,v=field.value
+    const isRange=field.type==='range'
+    if(isRange)field.nextElementSibling.textContent=v+'px'
+    const val=String(defaults[k])===v?'':v+(isRange?'px':'')
+    root.style.setProperty('--'+k,val)
+    root.toggleAttribute('data-'+k,Boolean(val))
+    clearStatus()
+  }
+  function restore(params){
+    for(const f of fields){
+      const v=params.get(f.name)
+      const valid=f.type==='color'?/^#[0-9a-f]{6}$/i.test(v):/^\d{1,2}$/.test(v)&&+v>=+f.min&&+v<=+f.max
+      f.value=valid?v:defaults[f.name]
+      apply(f)
+    }
+    if($(".canvas"))fit()
+  }
+  function show(key){
+    if(!Object.hasOwn(screens,key))key='room'
+    friends=key==='noFriends'?emptyFriends:regularFriends
+    space=spaces[key==='noRooms'?1:0]
+    const target={noFriends:'friends',noRooms:'home',catchup:'room',blank:'room',replay:'room'}[key]||key
+    go(target,target==='room'?demoRooms[key==='blank'?2:key==='replay'?1:0]:null)
+    if(key==='catchup')toggleAssistant(true)
+    sync()
+  }
+  function current(){
+    if(page==='friends')return friends===emptyFriends?'noFriends':'friends'
+    if(page==='home'&&space===spaces[1])return 'noRooms'
+    if(!room)return page
+    if(room===demoRooms[2])return 'blank'
+    if(room===demoRooms[1])return 'replay'
+    return room.demo&&$('#catchup')?.hidden===false?'catchup':'room'
+  }
+  function sync(){
+    select.value=current()
+    clearStatus()
+  }
+  function toggle(open=panel.hidden){
+    panel.hidden=!open
+    document.body.classList.toggle('reviewing',open)
+    $('.review-launch')?.setAttribute('aria-expanded',String(open))
+    if(open)sync()
+    fit()
+  }
+  function mount(){
+    const launch=document.createElement('button')
+    launch.className='review-launch'
+    launch.title='디자인 검토 (Shift + D)'
+    launch.setAttribute('aria-label','디자인 검토')
+    launch.setAttribute('aria-controls','review')
+    launch.setAttribute('aria-expanded',String(!panel.hidden))
+    launch.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="white" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 17h18"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></svg><span>디자인 검토</span>'
+    launch.onclick=()=>toggle()
+    if($('header'))$('.friendLink').before(launch)
+    else $('#app').prepend(launch)
+    sync()
+  }
+  panel.oninput=e=>{
+    e.stopPropagation()
+    if(fields.includes(e.target)){apply(e.target);fit()}
+  }
+  select.onchange=()=>show(select.value)
+  $('#review-close').onclick=()=>toggle(false)
+  $('#review-reset').onclick=()=>restore(new URLSearchParams())
+  $('#review-copy').onclick=async()=>{
+    const params=new URLSearchParams({view:current()})
+    for(const f of fields)if(String(defaults[f.name])!==f.value)params.set(f.name,f.value)
+    if(room?.demo&&past>=0&&past<=9)params.set('event',past)
+    const link='https://meetingpeek.github.io/prototype-site/#'+params.toString()
+    urlBox.value=link
+    urlBox.hidden=false
+    urlBox.onclick=()=>urlBox.select()
+    try{
+      await navigator.clipboard.writeText(link)
+      status.textContent='링크를 복사했어요. 새 탭에서 열어 보세요.'
+    }catch{
+      status.textContent='아래 주소를 복사하세요.'
+      urlBox.hidden=false;urlBox.select()
+    }
+  }
+  document.addEventListener('keydown',e=>{
+    if(dialog.open||e.isComposing||e.repeat)return
+    if(e.shiftKey&&e.code==='KeyD'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.matches('textarea,input[type=text],input:not([type]),[contenteditable]')){
+      e.preventDefault();toggle()
+    }else if(e.key==='Escape'&&!panel.hidden)toggle(false)
+  })
+  function load(){
+    const params=new URLSearchParams(location.hash.slice(1))
+    restore(params)
+    show(params.get('view'))
+    if(room?.demo&&/^[0-9]$/.test(params.get('event')))seek(+params.get('event'))
+  }
+  window.addEventListener('hashchange',load)
+  return {load,mount,sync}
+})()
+review.load()
 </script>
 </html>

@@ -155,3 +155,38 @@ nav{width:100%;height:54px;flex-direction:row;padding:0 12px;border:0;border-bot
 aside.conversation{width:100%;height:530px;border:0;border-top:var(--edge)}
 .tools{top:12px;gap:1px}.timeline{width:94%;bottom:12px}.split{display:block;overflow:auto}.content{padding-right:0}.split aside{width:100%;border:0;padding:18px 0}.item{gap:0}.item small{display:none}
 }
+/* Design review controls stay readable independently of the demo theme. */
+:root{--edge:var(--edgeWidth,2px) solid var(--ink);--shadow:var(--depth,3px) var(--depth,3px) var(--ink)}
+[data-depth] :is(.card:not(.plain),article,dialog,#catchup){box-shadow:var(--shadow)}
+[data-edgewidth] :is(.card:not(.plain),.bubble){border-width:var(--edgeWidth)}
+[data-radius] :is(.card,.bubble,.tools,.timeline,.tile,form,article,dialog,#catchup,.primary,.outline,.active,.source){border-radius:var(--radius)}
+[data-size] #app{font-size:var(--size)}
+[data-size] :is(.msg,.source,.timeline){font-size:calc(var(--size) - 1px)}
+[data-size] .card{font-size:calc(var(--size) + 7px)}
+[data-size] .card.pink{font-size:calc(var(--size) + 5px)}
+[data-size] #app h2{font-size:calc(var(--size) + 6px)}
+[data-size] #app h3{font-size:calc(var(--size) + 3px)}
+.review-launch,#review{font:14px/1.45 "Malgun Gothic",sans-serif;color:#0a1831;letter-spacing:-.035em}
+.review-launch{border:1.5px solid #0a1831;background:#fff6d6;font-weight:700;gap:6px;padding:7px 10px;white-space:nowrap}
+#app>.review-launch{position:absolute;top:14px;right:16px;z-index:5}
+#review{position:fixed;z-index:10;right:14px;top:76px;width:min(316px,100vw - 28px);max-height:calc(100dvh - 94px);overflow:auto;background:white;padding:16px 18px;border:2px solid #0a1831;border-radius:18px;box-shadow:4px 4px #0a1831}
+#review kbd{font:12px monospace;background:#f0f3f7;padding:4px 6px;border-radius:5px}
+#review-close{padding:4px}
+.screen-label{display:block;margin-top:16px;font-weight:bold}
+#review select,#review-url{width:100%;font:inherit;margin-top:6px;color:inherit;border:1px solid #aeb8c7;border-radius:9px;background:white;padding:9px}
+.palette{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 4px;border-block:1px solid #dfe5ed;padding:16px 0;margin:16px 0}
+.palette label{display:flex;gap:5px;align-items:center;font-size:12px;cursor:pointer}
+.palette input{cursor:pointer;width:28px;height:28px;padding:0;border:0;background:none}
+.palette input::-webkit-color-swatch-wrapper{padding:0}
+.palette input::-webkit-color-swatch{border:1.5px solid #0a1831;border-radius:9px}
+.tuning{display:grid;grid-template-columns:62px 1fr 36px;gap:8px;align-items:center;margin:13px 0}
+.tuning input{min-width:0;width:100%;cursor:pointer;accent-color:#0a1831}
+.tuning output{text-align:right;font-variant-numeric:tabular-nums}
+#review .actions{margin:20px 0 10px}
+#review-copy{flex:1;background:#ffdf75;border:2px solid #0a1831}
+#review-copy:hover{background:#ffe99f}
+#review small{display:block;text-align:center}
+@media(min-width:1180px){body.reviewing{padding-right:344px}.reviewing #app>.review-launch{right:360px}}
+@media(max-width:900px){.review-launch span{display:none}}
+@media(max-width:740px){#review{top:60px;max-height:calc(100dvh - 77px)}.review-launch{padding:6px}}
+

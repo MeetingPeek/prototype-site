@@ -10,6 +10,10 @@ function go(next,r=null){
   clearInterval(timer);timer=null;past=-1;tool='mouse';zoom=1;room=r;page=next;dialog.close();render()
 }
 function render(){
+  renderPage()
+  review.mount()
+}
+function renderPage(){
   if(page==='login'){
     $('#app').innerHTML=`<main class="center dots"><article>${brand}<h1>놓친 회의도 한눈에.</h1><p>대화와 보드를 함께 되짚어 보세요.</p>${btn('friends','','G　 Google로 계속하기','outline')}<small>프로토타입 · 예시 계정으로 입장합니다</small></article></main>`;return
   }
@@ -83,6 +87,7 @@ function toggleAssistant(open){
   const panel=$('#catchup')
   if(!panel)return
   panel.hidden=!open
+  review.sync()
   $('.mascot').setAttribute('aria-expanded',String(open))
   if(open&&timer)seek(past)
 }
@@ -92,7 +97,7 @@ document.addEventListener('keydown',e=>{
   }
 })
 document.addEventListener('pointerdown',e=>{
-  if(!e.target.closest('.helper'))toggleAssistant(false)
+  if(!e.target.closest('.helper,#review,.review-launch'))toggleAssistant(false)
 })
 function chat(){
   $('.conversation').innerHTML=`<div class="row heading"><h3>${icon('chat')}${room?'회의':'공용'} 채팅</h3><small>${messages().length}</small></div>
@@ -260,4 +265,3 @@ document.onpointerdown=e=>{
   }
 }
 document.onpointercancel=()=>document.onpointerup?.()
-render()
