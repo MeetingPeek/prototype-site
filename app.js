@@ -168,7 +168,7 @@ function paint(){
   const history=past>=0, event=events()[past-1]
   const data=history?(event?.board??[]):room[2], count=data.length
   $('.tools').innerHTML=history?`<b>${event?.time??'시작'} · 읽기 전용</b>${btn('live','','현재로 돌아가기','primary')}`:
-  ['mouse','note','text','pen','trash','undo'].map((k,i)=>btn(k,k,'',k===tool?'active':'',['선택 · 더블클릭으로 수정','메모 추가','텍스트 추가','펜','요소 삭제','실행 취소'][i])).join('')
+  ['mouse','note','text','pen','trash'].map((k,i)=>btn(k,k==='trash'?'eraser':k,'',k===tool?'active':'',['선택 · 더블클릭으로 수정','메모 추가','텍스트 추가','펜','지우개 (메모, 텍스트, 펜 획 전체 삭제)'][i])).join('')
   const paper=$('#paper')
   paper.className=history?'locked':tool
   paper.innerHTML=(room.demo&&data.slice(0,3).every((v,i)=>v[1]===['key','users','board'][i]&&v[3]===[149,420,691][i])?`<svg class="lines" viewBox="0 0 840 520" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
@@ -231,9 +231,6 @@ function ask(title,fn,val=''){
   dialog.querySelector('input').select()
 }
 const now=()=>new Date().toTimeString().slice(0,5)
-function checkpoint(){
-  (room.undo??=[]).push(structuredClone(room[2]))
-}
 function save(kind){
   room[1]=now()
   record(room,kind,room[1],room[2])
@@ -283,8 +280,7 @@ document.onclick=e=>{
       if(timer||!events().length)return seek(past)
       timer=setInterval(()=>seek(past+1,true),1600)
       return seek(past<0||past===events().length?1:past+1,true)
-    case 'undo':if(!room.undo?.length)return;room[2]=room.undo.pop();return save('실행 취소')
-    case 'note':case 'text':return ask(key==='note'?'새 메모':'텍스트 입력',v=>{checkpoint();room[2].push([key==='note'?'yellow':'plain','',v,220,350,0]);save(key==='note'?'메모 추가':'텍스트 추가')})
+    case 'note':case 'text':return ask(key==='note'?'새 메모':'텍스트 입력',v=>{room[2].push([key==='note'?'yellow':'plain','',v,220,350,0]);save(key==='note'?'메모 추가':'텍스트 추가')})
     case 'pen':case 'mouse':case 'trash':tool=key;paint()
   }
 }
@@ -292,7 +288,7 @@ document.ondblclick=e=>{
   const el=e.target.closest('.card')
   if(!el||past>=0||tool!=='mouse')return
   const obj=room[2][el.dataset.id]
-  ask('내용 수정',v=>{if(obj[2]===v)return;checkpoint();obj[2]=v;save('내용 수정')},obj[2])
+  ask('내용 수정',v=>{if(obj[2]===v)return;obj[2]=v;save('내용 수정')},obj[2])
 }
 document.onpointerdown=e=>{
   if(e.target.matches('.scrubber input'))startScrub(e)
@@ -300,9 +296,9 @@ document.onpointerdown=e=>{
   if(!p||past>=0||e.button)return
   const el=e.target.closest('[data-id]'),r=p.getBoundingClientRect(),s=r.width/840
   const xy=a=>[(a.clientX-r.left)/s,(a.clientY-r.top)/s]
-  if(tool==='trash'&&el){checkpoint();room[2].splice(el.dataset.id,1);return save('삭제')}
+  if(tool==='trash'&&el){room[2].splice(el.dataset.id,1);return save('삭제')}
   if(tool==='pen'){
-    checkpoint();let d=['line','','M'+xy(e).join(' ')+' l0.01 0']
+    let d=['line','','M'+xy(e).join(' ')+' l0.01 0']
     room[2].push(d)
     document.onpointermove=a=>{d[2]+=' L'+xy(a).join(' ');paint()}
     document.onpointerup=()=>{document.onpointermove=document.onpointerup=null;save('펜 획')}
@@ -312,11 +308,9 @@ document.onpointerdown=e=>{
     document.onpointerup=()=>{
       document.onpointermove=document.onpointerup=null
       if(!moved)return
-      if(x===obj[3]&&y===obj[4])room.undo.pop()
-      else save('이동')
+      if(x!==obj[3]||y!==obj[4])save('이동')
     }
     document.onpointermove=a=>{
-      if(!moved)checkpoint()
       moved=true
       obj[3]=Math.max(90,Math.min(750,x+(a.clientX-e.clientX)/s))
       obj[4]=Math.max(80,Math.min(440,y+(a.clientY-e.clientY)/s))

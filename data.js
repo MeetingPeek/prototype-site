@@ -27,6 +27,7 @@ const paths={
  key:'M14 10a6 6 0 1 0-4 4l7 7h4v-4l-2-2h-3v-3z M7 7h.5',
  spark:'M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 2v6M16 5h6',
  mouse:'M4 3l16 10-7 1-3 7z',note:'M4 4h16v11l-5 5H4z M15 20v-5h5',pen:'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4',
+ eraser:'M7 21l-4-4a2 2 0 0 1 0-3L14 3a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3L10 21H7ZM7 10l7 7M10 21h11',
  undo:'M8 5L2 11l6 6M3 11h12q7 0 6 8',clock:'M4 7a9 9 0 1 1-1 8M3 3v5h5M12 7v6l4 2',
  send:'M12 20V4M5 11l7-7 7 7', play:'M6 4v16l13-8z',pause:'M8 5v14M16 5v14',
  logout:'M10 4H4v16h6M9 12h13M17 7l5 5-5 5', trash:'M3 6h18M9 3h6M6 6l1 15h10l1-15M10 10v7M14 10v7',
