@@ -14,8 +14,21 @@ function render(){
   review.mount()
 }
 function renderPage(){
+  const google=btn('google','','<b>G</b>구글로 계속하기','outline google','구글로 계속하기')
+  const field=(name,label,type,auto,hint='')=>`<label class="field">${label}<input name="${name}" type="${type}" autocomplete="${auto}" placeholder="${hint}"></label>`
   if(page==='login'){
-    $('#app').innerHTML=`<main class="center dots"><article class="welcome"><strong>MeetingPeek</strong><h1>놓친 회의도 한눈에.</h1><p>대화와 보드를 함께 되짚어 보세요.</p><div class="login-action"><div>${character('login')}</div>${btn('friends','','G　 Google로 계속하기','outline')}</div><small>프로토타입 · 예시 계정으로 입장합니다</small></article></main>`;return
+    // 가입은 구글로만 받고, 가입 후에는 아이디·비밀번호와 구글 둘 다로 로그인합니다 (12.11 결정).
+    $('#app').innerHTML=`<main class="center dots"><article class="welcome"><strong>MeetingPeek</strong><h1>놓친 회의도 한눈에.</h1><p>대화와 보드를 함께 되짚어 보세요.</p>
+    <div class="login-action"><div>${character('login')}</div>
+    <form id="login" class="login-card" novalidate>${field('userid','아이디','text','username')}${field('password','비밀번호','password','current-password')}<p class="form-error" role="alert"></p><button class="primary">로그인</button></form></div>
+    <div class="or">또는</div>${google}
+    <small>처음이라면 구글로 계속하기를 눌러 가입해요.<br>프로토타입은 아무 값이나 넣어도 예시 계정으로 들어가요.</small></article></main>`;return
+  }
+  if(page==='signup'){
+    $('#app').innerHTML=`<main class="center dots"><article class="welcome signup"><strong>MeetingPeek</strong><h1>거의 다 됐어요!</h1><p>구글 계정 <b>seoyun@example.com</b>으로 가입해요.<br>앞으로 쓸 아이디와 비밀번호를 정해 주세요.</p>
+    <form id="signup" class="login-card" novalidate>${field('userid','아이디','text','username','영문과 숫자 4~20자')}${field('password','비밀번호','password','new-password','8자 이상')}${field('nickname','닉네임','text','nickname','팀원에게 보이는 이름')}<p class="form-error" role="alert"></p><button class="primary">가입 완료</button></form>
+    ${btn('login','back','다른 방법으로 로그인')}
+    <small>가입하면 구글로도, 아이디로도 로그인할 수 있어요.</small></article></main>`;return
   }
   $('#app').innerHTML=`<header>${brand}<span class="grow"></span>${btn('friends','users','친구','friendLink')}${btn('profile','',avatar(me)+'이서윤','','내 프로필')}</header>
   <main><nav>${page==='noSpaces'?'':spaces.map((s,i)=>btn('space:'+i,'',esc(s.initials),'tile '+(s===space&&page!=='friends'?'selected ':'')+['yellow','blue','green'][i%3],s.name)).join('')}${btn('addspace','plus','','tile dashed','워크스페이스 만들기')}</nav>
@@ -237,7 +250,25 @@ function save(kind){
   if(tool!=='pen')tool='mouse'
   paint()
 }
+// 로그인과 가입 확인. 프로토타입이라 서버 없이 형식만 검사합니다.
+function formError(form,message,names=[]){
+  form.querySelectorAll('input').forEach(i=>i.toggleAttribute('aria-invalid',names.includes(i.name)))
+  form.querySelectorAll('[aria-invalid]').forEach(i=>i.setAttribute('aria-invalid','true'))
+  form.querySelector('.form-error').textContent=message
+  form.querySelector(names.length?'[aria-invalid]':'input')?.focus()
+}
+function checkAccount(form){
+  const v=Object.fromEntries(new FormData(form)), blank=Object.keys(v).filter(k=>!v[k].trim())
+  if(blank.length)return formError(form,form.id==='login'?'아이디와 비밀번호를 입력해 주세요.':'빈 칸을 모두 채워 주세요.',blank)
+  if(form.id==='signup'){
+    if(!/^[a-z0-9]{4,20}$/i.test(v.userid))return formError(form,'아이디는 영문과 숫자 4~20자로 정해 주세요.',['userid'])
+    if(v.userid.toLowerCase()==='jiho')return formError(form,'이미 쓰고 있는 아이디예요.',['userid'])
+    if(v.password.length<8)return formError(form,'비밀번호는 8자 이상이어야 해요.',['password'])
+  }
+  go('friends')
+}
 document.addEventListener('submit',e=>{
+  if(e.target.id==='login'||e.target.id==='signup'){e.preventDefault();return checkAccount(e.target)}
   if(e.target.id!=='send')return
   e.preventDefault();const m=e.target.querySelector('input').value.trim()
   if(!m)return
@@ -255,7 +286,8 @@ document.onclick=e=>{
   switch(key){
     case 'profile':return modal('이서윤',btn('login','logout','로그아웃','outline'))
     case 'close':return
-    case 'home':case 'common':case 'login':case 'friends':return go(key)
+    case 'home':case 'common':case 'login':case 'signup':case 'friends':return go(key)
+    case 'google':return go('signup')
     case 'space':space=spaces[i];return go('home')
     case 'open':return go('room',space.rooms[i])
     case 'clearsearch':$('#friend-search').value='';searchFriends('');return $('#friend-search').focus()

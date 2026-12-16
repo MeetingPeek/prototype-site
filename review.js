@@ -11,7 +11,7 @@ const review = (() => {
   const demoRooms = [...samples], regularFriends=friends, emptyFriends=[]
   const screens = {
     room:'회의 보드',catchup:'AI 캐치업',home:'워크스페이스',common:'공용 채팅',
-    friends:'친구 목록',login:'로그인',noFriends:'친구 없음',noRooms:'회의 없음',
+    friends:'친구 목록',login:'로그인',loginError:'로그인 실패',signup:'가입 정보 입력',noFriends:'친구 없음',noRooms:'회의 없음',
     blank:'빈 회의',replay:'회의 복기 UX',noSpaces:'워크스페이스 없음',
     search:'검색 결과 없음',offline:'연결 끊김',lost:'404 페이지',history:'과거 시점'
   }
@@ -60,9 +60,10 @@ const review = (() => {
     if(key==='noFriends')emptyFriends.length=0
     friends=key==='noFriends'?emptyFriends:regularFriends
     space=spaces[key==='noRooms'?1:0]
-    const target={search:'friends',history:'room',noFriends:'friends',noRooms:'home',catchup:'room',blank:'room',replay:'room'}[key]||key
+    const target={loginError:'login',search:'friends',history:'room',noFriends:'friends',noRooms:'home',catchup:'room',blank:'room',replay:'room'}[key]||key
     go(target,target==='room'?demoRooms[key==='blank'?2:key==='replay'?1:0]:null)
     if(key==='search'){$('#friend-search').value='윤하';searchFriends('윤하')}
+    if(key==='loginError'){$('#login [name=userid]').value='seoyun';formError($('#login'),'아이디 또는 비밀번호가 맞지 않아요.',['userid','password'])}
     if(key==='history')seek(4)
     if(key==='catchup')toggleAssistant(true)
     sync()
@@ -71,6 +72,7 @@ const review = (() => {
     if($('.search-result .vignette'))return 'search'
     if(page==='friends')return friends===emptyFriends&&!friends.length?'noFriends':'friends'
     if(page==='home'&&space===spaces[1])return 'noRooms'
+    if(page==='login'&&$('#login .form-error')?.textContent)return 'loginError'
     if(!room)return page
     if(room===demoRooms[2])return 'blank'
     if(room===demoRooms[1])return 'replay'
