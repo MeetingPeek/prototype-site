@@ -4,7 +4,7 @@ const icon=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 const btn=(action,k,label='',cls='',tip=label)=>`<button type="button" data-a="${action}" class="${cls}" title="${esc(tip)}" aria-label="${esc(tip)}">${k?icon(k):''}${label}</button>`
 const avatar=n=>`<i class="avatar ${n==='이서윤'?'blue':'yellow'}">${esc(n.slice(-2))}</i>`
 const brand='<strong><img src="logo.png" alt="">MeetingPeek</strong>'
-let space=spaces[0],room=samples[0],page='room',past=-1,tool='mouse',timer,zoom=1
+let space=spaces[0],room=samples[0],page='room',past=-1,tool='mouse',timer,zoom=1,unit='event'
 const me='이서윤',messages=()=>room?room[3]:space.messages
 function go(next,r=null){
   clearInterval(timer);timer=null;past=-1;tool='mouse';zoom=1;room=r;page=next;dialog.close();render()
@@ -193,7 +193,7 @@ function paint(){
   `<div data-id="${i}" class="card ${color}" style="left:${x}px;top:${y}px;rotate:${angle}deg">${k?icon(k):''}${esc(label)}</div>`).join('')
   if(!count)paper.innerHTML=history?'':'<p class="empty">메모나 펜으로 회의를 시작해 보세요.</p>'
   const total=events().length, pos=history?past:total
-  if(!$('.timeline input'))$('.timeline').innerHTML=`${btn('play','play','','','복기 재생')}${btn('prev','back','','','이전 이벤트')}<div class="scrubber"><input aria-label="통합 이벤트 순번" type="range" min="0" step="1"><span class="stamp" aria-hidden="true"></span></div>${btn('next','back','','','다음 이벤트')}<b></b>`
+  if(!$('.timeline input'))$('.timeline').innerHTML=`${btn('play','play','','','복기 재생')}${btn('prev','back','','','이전 이벤트')}<div class="scrubber"><input aria-label="통합 이벤트 순번" type="range" min="0" step="1"><span class="stamp" aria-hidden="true"></span></div>${btn('next','back','','','다음 이벤트')}<b></b><div class="units" role="group" aria-label="넘기는 단위">${Object.entries(units).map(([k,[label,tip]])=>btn('unit:'+k,'',label,'',tip)).join('')}</div>`
   const slider=$('.timeline input'), play=$('[data-a="play"]')
   slider.max=total;slider.value=pos;slider.disabled=!total
   const point=events()[Math.max(0,pos-1)]
@@ -203,15 +203,42 @@ function paint(){
   slider.setAttribute('aria-valuetext',`${pos}/${total} · ${stamp} ${pos?point.kind:'시작'}`)
   play.innerHTML=icon(timer?'pause':'play');play.disabled=!total
   play.title=timer?'정지':'복기 재생';play.setAttribute('aria-label',play.title)
+  // 슬라이더는 언제나 이벤트 순번. 넘기는 단위는 이전/다음 버튼과 아래 글자에만 쓰입니다.
+  const stops=unitStops(), name=units[unit][2]
   $('[data-a="prev"]').disabled=!pos
-  $('[data-a="next"]').disabled=pos===total
-  $('.timeline b').textContent=`${pos}/${total} · ${history?(event?.kind??'시작'):'현재'}`
+  $('[data-a="next"]').disabled=pos===total||!stops.some(s=>s>pos)
+  for(const [a,w] of [['prev','이전 '],['next','다음 ']]){const b=$(`[data-a="${a}"]`);b.title=w+name;b.setAttribute('aria-label',b.title)}
+  document.querySelectorAll('[data-a^="unit:"]').forEach(b=>{b.classList.toggle('active',b.dataset.a==='unit:'+unit);b.setAttribute('aria-pressed',String(b.dataset.a==='unit:'+unit))})
+  const where=unit==='event'?`${pos}/${total}`:`${name} ${stops.filter(s=>s<=pos).length+(unit==='segment'&&pos&&!stops.includes(pos)?1:0)}/${stops.length}`
+  $('.timeline b').textContent=`${where} · ${history?(event?.kind??'시작'):'현재'}`
   document.querySelectorAll('.bubble').forEach((b,i)=>{
     b.classList.toggle('focus',event?.message===i)
     b.closest('.msg').hidden=history&&messages()[i].seq>past
   })
 }
 const events=()=>room.events??=[]
+// 넘기는 단위 데모 (12/17 회의 비교용). 저장은 이벤트 단위 그대로, 화면에서 묶는 방식만 바꿔 봅니다.
+const GAP=3 // 앞 이벤트와 3분 이상 벌어지면 새 구간
+const units={event:['이벤트','이벤트 하나씩 이동','이벤트'],canvas:['캔버스 변경','캔버스 변경만 골라 이동 (사이 채팅은 건너뜀)','변경'],segment:['구간',GAP+'분 이상 공백으로 나눈 구간 단위 이동','구간']}
+const minutes=t=>{const [h,m]=t.split(':');return h*60+ +m}
+function segments(){ // 구간마다 [첫 순번, 끝 순번]
+  const list=[]
+  events().forEach((e,i)=>{
+    if(i&&minutes(e.time)-minutes(events()[i-1].time)<GAP)list.at(-1)[1]=i+1
+    else list.push([i+1,i+1])
+  })
+  return list
+}
+function unitStops(){ // 이전/다음 버튼이 멈추는 순번들
+  if(unit==='canvas')return events().flatMap((e,i)=>e.kind==='채팅'?[]:[i+1])
+  if(unit==='segment')return segments().map(s=>s[1])
+  return events().map((e,i)=>i+1)
+}
+function step(dir){
+  const pos=past<0?events().length:past, stops=unitStops()
+  if(dir>0)return seek(stops.find(s=>s>pos)??events().length)
+  return seek(stops.findLast(s=>s<pos)??0)
+}
 function record(r,kind,time,board,message){
   const day=new Date()
   const date=`${day.getMonth()+1}월 ${day.getDate()}일`
@@ -305,8 +332,9 @@ document.onclick=e=>{
     case 'ai':return toggleAssistant($('#catchup').hidden)
     case 'dismiss':toggleAssistant(false);return $('.mascot').focus()
     case 'past':toggleAssistant(false);return seek(messages()[i].seq)
-    case 'prev':return seek((past<0?events().length:past)-1)
-    case 'next':return seek(past+1)
+    case 'prev':return step(-1)
+    case 'next':return step(1)
+    case 'unit':unit=id;return paint()
     case 'live':return seek(-1)
     case 'play':
       if(timer||!events().length)return seek(past)

@@ -58,6 +58,11 @@ nav{width:72px;flex:none;flex-direction:column;padding:var(--s4) 0;gap:var(--s3)
 .timeline [data-a="next"] svg{rotate:180deg}
 .timeline button:disabled{opacity:.32;cursor:default}
 .timeline b{min-width:110px;text-align:center;font-variant-numeric:tabular-nums}
+/* 넘기는 단위 데모: 타임라인 바로 위 오른쪽에 붙는 작은 토글 */
+.timeline .units{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;gap:2px;padding:3px;background:white;border:var(--edge);border-radius:12px;box-shadow:var(--shadow);font-size:13px}
+.timeline .units button[data-a]{border-radius:9px;padding:3px 10px;border:0;background:transparent}
+.timeline .units button[data-a]:hover{background:var(--hover)}
+.timeline .units button[data-a].active{background:var(--sun);padding:3px 10px;border:0}
 .msg[hidden]{display:none}
 @media(max-width:460px){.canvas .timeline{gap:2px;font-size:12px;padding-right:5px}.timeline b{min-width:90px}}
 #paper{width:840px;height:520px;position:absolute;top:50%;left:50%;translate:-50% -50%;scale:var(--scale);user-select:none;touch-action:none}
