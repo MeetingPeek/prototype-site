@@ -74,11 +74,12 @@ nav{width:72px;flex:none;flex-direction:column;padding:var(--s4) 0;gap:var(--s3)
 .plain{border:0;box-shadow:none}
 .pen,.pen .card,.trash .card{cursor:crosshair}.locked .card{cursor:default}
 /* 요소 선택과 변경 이력 (선택 시 작은 시계 버튼, 우클릭 메뉴) */
-.mouse .lines path[data-el]{pointer-events:stroke}
-.card.selected{outline:2px dashed var(--ink);outline-offset:7px}
-.lines path.selected{stroke-dasharray:2 7;stroke-width:6}
+:is(.mouse,.locked) .lines path[data-el]{pointer-events:stroke}
 .card.focus{outline:4px solid var(--sun);outline-offset:7px}
 .lines path.focus{stroke:#e0a800;stroke-width:7}
+.card.selected{outline:2px dashed var(--ink);outline-offset:7px}
+.lines path.selected{stroke-dasharray:2 7;stroke-width:6}
+.locked .card.selected{cursor:pointer}
 .card .el-history{position:absolute;top:-13px;right:-13px;width:20px;height:20px;padding:0;border:1.5px solid var(--ink);border-radius:50%;background:white;box-shadow:1px 1px var(--ink)}
 .card .el-history svg{width:12px;height:12px;stroke-width:2.6;fill:none}
 .el-pop{position:absolute;z-index:6;min-width:168px;max-width:300px;max-height:55%;overflow:auto;display:grid;gap:2px;padding:6px;background:white;border:var(--edge);border-radius:12px;box-shadow:var(--shadow);font-size:13px}

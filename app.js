@@ -265,11 +265,25 @@ for(const r of samples){
 function markSelected(){
   document.querySelectorAll('#paper .selected').forEach(n=>n.classList.remove('selected'))
   document.querySelectorAll('.el-history').forEach(n=>n.remove())
-  if(selected===null||past>=0)return
+  if(selected===null)return
   const el=$(`#paper [data-el="${selected}"]`)
   if(!el)return
   el.classList.add('selected')
-  if(el.classList.contains('card'))el.insertAdjacentHTML('beforeend',btn('elhist:'+selected,'clock','','el-history','변경 이력'))
+  // 과거 시점에서는 변경 이력 대신 "현재로 가져오기" 버튼 (시나리오 S-3, F-018)
+  if(el.classList.contains('card'))el.insertAdjacentHTML('beforeend',past>=0?btn('restore:'+selected,'undo','','el-history','현재로 가져오기'):btn('elhist:'+selected,'clock','','el-history','변경 이력'))
+}
+// 과거 시점의 요소를 복사해 현재 캔버스에 새 요소로 만들고, 새 이벤트(되살림)로 기록합니다.
+function restoreEl(id){
+  const event=events()[past-1], src=event?.board.find(o=>o[6]===id)
+  if(!src)return
+  const o=structuredClone(src)
+  o[6]=undefined;o[7]=id // 새 번호를 받고, 원래 요소 번호를 기억
+  if(o[0]!=='line'&&room[2].some(c=>c[6]===id)){o[3]=Math.min(750,o[3]+28);o[4]=Math.min(440,o[4]+28)} // 원본이 아직 있으면 살짝 옆에
+  room[2].push(o)
+  clearInterval(timer);timer=null;past=-1
+  save('되살림',o,`${event.time} 시점에서`)
+  selected=o[6];markSelected()
+  $('.log').scrollTop=99999
 }
 function popup(html,at){
   $('.el-pop')?.remove()
@@ -280,7 +294,9 @@ function popup(html,at){
   p.querySelector('button')?.focus()
 }
 function showHistory(id,at){
-  const list=events().map((e,i)=>[e,i+1]).filter(([e])=>e.el===id)
+  // 되살린 요소는 원래 요소의 이력도 함께 보여줍니다.
+  const from=room[2].find(o=>o[6]===id)?.[7], ids=from===undefined?[id]:[from,id]
+  const list=events().map((e,i)=>[e,i+1]).filter(([e])=>ids.includes(e.el))
   popup(`<b>변경 이력</b>${list.map(([e,seq])=>btn('elseek:'+seq,'',`<time>${e.time}</time><span class="who">${esc(e.who??'')}</span><span class="grow">${esc(e.kind)}${e.detail?' '+esc(e.detail):''}</span>`,'',`${e.time} ${e.kind} 시점 보기`)).join('')||'<p>아직 기록이 없어요</p>'}<small>누르면 그때의 보드와 채팅으로 이동해요</small>`,at)
 }
 function removeEl(id){
@@ -294,7 +310,7 @@ const short=s=>{s=String(s).replace(/\s+/g,' ');return s.length>12?s.slice(0,12)
 function seek(i,playing=false){
   if(!playing||i===events().length){clearInterval(timer);timer=null}
   const move=i-(past<0?events().length:past)
-  past=i
+  past=i;selected=null
   pose(move)
   paint();$('.log').scrollTop=99999
 }
@@ -385,6 +401,7 @@ document.onclick=e=>{
       return showHistory(i,menu?{left:menu.left,bottom:menu.top-6}:e.target.closest('[data-a]').getBoundingClientRect())
     }
     case 'eldelete':return removeEl(i)
+    case 'restore':return restoreEl(i)
     case 'elseek':return seek(i)
   }
 }
@@ -397,17 +414,19 @@ document.ondblclick=e=>{
 // 우클릭 메뉴: 변경 이력 보기, 삭제
 document.addEventListener('contextmenu',e=>{
   const el=e.target.closest('#paper [data-el]')
-  if(!el||past>=0)return
+  if(!el)return
   e.preventDefault()
   selected=+el.dataset.el;markSelected()
-  popup(btn('elhist:'+selected,'clock','변경 이력 보기')+btn('eldelete:'+selected,'trash','삭제','danger'),{left:e.clientX,bottom:e.clientY-6})
+  popup(past>=0?btn('restore:'+selected,'undo','현재로 가져오기'):
+    btn('elhist:'+selected,'clock','변경 이력 보기')+btn('eldelete:'+selected,'trash','삭제','danger'),{left:e.clientX,bottom:e.clientY-6})
 })
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.el-pop'))$('.el-pop')?.remove()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('.el-pop')?.remove()})
 document.onpointerdown=e=>{
   if(e.target.matches('.scrubber input'))startScrub(e)
   const p=e.target.closest('#paper')
-  if(!p||past>=0||e.button||e.target.closest('button'))return
+  if(!p||e.button||e.target.closest('button'))return
+  if(past>=0){const el=e.target.closest('[data-el]');selected=el?+el.dataset.el:null;return markSelected()} // 과거 시점: 선택만
   const el=e.target.closest('[data-id]'),r=p.getBoundingClientRect(),s=r.width/840
   const xy=a=>[(a.clientX-r.left)/s,(a.clientY-r.top)/s]
   if(tool==='trash'&&el)return removeEl(+el.dataset.el)
