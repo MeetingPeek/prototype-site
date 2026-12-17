@@ -73,6 +73,24 @@ nav{width:72px;flex:none;flex-direction:column;padding:var(--s4) 0;gap:var(--s3)
 .card.pink{width:228px;min-height:114px;font-size:20px}
 .plain{border:0;box-shadow:none}
 .pen,.pen .card,.trash .card{cursor:crosshair}.locked .card{cursor:default}
+/* 요소 선택과 변경 이력 (선택 시 작은 시계 버튼, 우클릭 메뉴) */
+.mouse .lines path[data-el]{pointer-events:stroke}
+.card.selected{outline:2px dashed var(--ink);outline-offset:7px}
+.lines path.selected{stroke-dasharray:2 7;stroke-width:6}
+.card.focus{outline:4px solid var(--sun);outline-offset:7px}
+.lines path.focus{stroke:#e0a800;stroke-width:7}
+.card .el-history{position:absolute;top:-13px;right:-13px;width:20px;height:20px;padding:0;border:1.5px solid var(--ink);border-radius:50%;background:white;box-shadow:1px 1px var(--ink)}
+.card .el-history svg{width:12px;height:12px;stroke-width:2.6;fill:none}
+.el-pop{position:absolute;z-index:6;min-width:168px;max-width:300px;max-height:55%;overflow:auto;display:grid;gap:2px;padding:6px;background:white;border:var(--edge);border-radius:12px;box-shadow:var(--shadow);font-size:13px}
+.el-pop b{padding:4px 8px 2px;font-size:12px;color:var(--muted)}
+.el-pop small{padding:4px 8px 2px}
+.el-pop p{padding:6px 8px;color:var(--muted)}
+.el-pop button{justify-content:flex-start;gap:8px;padding:6px 8px;border-radius:8px;font-weight:600;text-align:left}
+.el-pop button:hover{background:#fff0ae;transform:none}
+.el-pop button svg{width:15px;height:15px}
+.el-pop time{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:500}
+.el-pop .who{white-space:nowrap}
+.el-pop .danger{color:#c62f3a}
 .empty{margin:230px auto;text-align:center;font-size:21px}
 /* 대화 */
 aside{width:clamp(320px,26vw,400px);border-left:1px solid var(--line);background:white}

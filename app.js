@@ -4,10 +4,12 @@ const icon=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 const btn=(action,k,label='',cls='',tip=label)=>`<button type="button" data-a="${action}" class="${cls}" title="${esc(tip)}" aria-label="${esc(tip)}">${k?icon(k):''}${label}</button>`
 const avatar=n=>`<i class="avatar ${n==='이서윤'?'blue':'yellow'}">${esc(n.slice(-2))}</i>`
 const brand='<strong><img src="logo.png" alt="">MeetingPeek</strong>'
-let space=spaces[0],room=samples[0],page='room',past=-1,tool='mouse',timer,zoom=1,unit='event'
+let space=spaces[0],room=samples[0],page='room',past=-1,tool='mouse',timer,zoom=1,unit='event',selected=null,nextId=0
 const me='이서윤',messages=()=>room?room[3]:space.messages
+// 캔버스 요소마다 고정 번호를 붙여 둡니다 (배열 7번째 칸). 순서가 바뀌거나 지워져도 이력을 찾을 수 있게.
+const idOf=o=>o[6]??=++nextId
 function go(next,r=null){
-  clearInterval(timer);timer=null;past=-1;tool='mouse';zoom=1;room=r;page=next;dialog.close();render()
+  clearInterval(timer);timer=null;past=-1;tool='mouse';zoom=1;selected=null;room=r;page=next;dialog.close();render()
 }
 function render(){
   renderPage()
@@ -189,9 +191,13 @@ function paint(){
   ${count>1?'<path d="M247 189q29-26 72-14m-16-17 17 17-21 10"/>':''}
   ${count>2?'<path d="M519 180q38-15 72 11l-11-23m11 23-25 3M771 106l8-18m5 30 21-10"/>':''}
   ${count>3?'<path stroke-dasharray="7 10" d="M590 408Q699 410 688 312"/><path d="M675 335l13-23 16 21"/><path fill="#ffdb57" d="M292 332l10 19 23 3-16 16 4 21-21-10-20 10 4-22-16-16 23-2z"/>':''}</svg>`:'')+
-  data.slice(0,count).map(([color,k,label,x,y,angle],i)=>color==='line'?`<svg class="lines"><path data-id="${i}" d="${label}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`:
-  `<div data-id="${i}" class="card ${color}" style="left:${x}px;top:${y}px;rotate:${angle}deg">${k?icon(k):''}${esc(label)}</div>`).join('')
+  data.slice(0,count).map((o,i)=>{
+    const [color,k,label,x,y,angle]=o, id=history?o[6]:idOf(o), focus=history&&id!==undefined&&id===event?.el?' focus':''
+    return color==='line'?`<svg class="lines"><path data-id="${i}" data-el="${id}" class="${focus}" d="${label}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`:
+    `<div data-id="${i}" data-el="${id}" class="card ${color}${focus}" style="left:${x}px;top:${y}px;rotate:${angle}deg">${k?icon(k):''}${esc(label)}</div>`}).join('')
   if(!count)paper.innerHTML=history?'':'<p class="empty">메모나 펜으로 회의를 시작해 보세요.</p>'
+  $('.el-pop')?.remove()
+  markSelected()
   const total=events().length, pos=history?past:total
   if(!$('.timeline input'))$('.timeline').innerHTML=`${btn('play','play','','','복기 재생')}${btn('prev','back','','','이전 이벤트')}<div class="scrubber"><input aria-label="통합 이벤트 순번" type="range" min="0" step="1"><span class="stamp" aria-hidden="true"></span></div>${btn('next','back','','','다음 이벤트')}<b></b><div class="units" role="group" aria-label="넘기는 단위">${Object.entries(units).map(([k,[label,tip]])=>btn('unit:'+k,'',label,'',tip)).join('')}</div>`
   const slider=$('.timeline input'), play=$('[data-a="play"]')
@@ -239,20 +245,52 @@ function step(dir){
   if(dir>0)return seek(stops.find(s=>s>pos)??events().length)
   return seek(stops.findLast(s=>s<pos)??0)
 }
-function record(r,kind,time,board,message){
+// el: 바뀐 캔버스 요소 번호, who: 누가, detail: 내용 수정 전후처럼 덧붙일 설명
+function record(r,kind,time,board,message,el,who,detail){
   const day=new Date()
   const date=`${day.getMonth()+1}월 ${day.getDate()}일`
-  const seq=(r.events??=[]).push({kind,date,time,board:structuredClone(board),message})
+  const seq=(r.events??=[]).push({kind,date,time,board:structuredClone(board),message,el,who,detail})
   if(message!==undefined)r[3][message].seq=seq
 }
 samples[0].demo=true
 for(const r of samples){
   let count=0
-  r[3].forEach(([,time,,cards],i)=>{
-    while(count<cards)record(r,'메모 추가',time,r[2].slice(0,++count))
-    record(r,'채팅',time,r[2].slice(0,count),i)
+  r[2].forEach(idOf)
+  r[3].forEach(([who,time,,cards],i)=>{
+    while(count<cards){const o=r[2][count++];record(r,'메모 추가',time,r[2].slice(0,count),undefined,o[6],who)}
+    record(r,'채팅',time,r[2].slice(0,count),i,undefined,who)
   })
 }
+// 요소 선택 표시와 아주 작은 변경 이력 버튼. 다시 그리지 않고 표시만 바꿔야 더블클릭 수정이 그대로 동작합니다.
+function markSelected(){
+  document.querySelectorAll('#paper .selected').forEach(n=>n.classList.remove('selected'))
+  document.querySelectorAll('.el-history').forEach(n=>n.remove())
+  if(selected===null||past>=0)return
+  const el=$(`#paper [data-el="${selected}"]`)
+  if(!el)return
+  el.classList.add('selected')
+  if(el.classList.contains('card'))el.insertAdjacentHTML('beforeend',btn('elhist:'+selected,'clock','','el-history','변경 이력'))
+}
+function popup(html,at){
+  $('.el-pop')?.remove()
+  const c=$('.canvas'),b=c.getBoundingClientRect(),p=document.createElement('div')
+  p.className='el-pop';p.setAttribute('role','menu');p.innerHTML=html;c.append(p)
+  p.style.left=Math.max(8,Math.min(at.left-b.left,b.width-p.offsetWidth-8))+'px'
+  p.style.top=Math.max(8,Math.min(at.bottom-b.top+6,b.height-p.offsetHeight-8))+'px'
+  p.querySelector('button')?.focus()
+}
+function showHistory(id,at){
+  const list=events().map((e,i)=>[e,i+1]).filter(([e])=>e.el===id)
+  popup(`<b>변경 이력</b>${list.map(([e,seq])=>btn('elseek:'+seq,'',`<time>${e.time}</time><span class="who">${esc(e.who??'')}</span><span class="grow">${esc(e.kind)}${e.detail?' '+esc(e.detail):''}</span>`,'',`${e.time} ${e.kind} 시점 보기`)).join('')||'<p>아직 기록이 없어요</p>'}<small>누르면 그때의 보드와 채팅으로 이동해요</small>`,at)
+}
+function removeEl(id){
+  const i=room[2].findIndex(o=>o[6]===id)
+  if(i<0)return
+  const [o]=room[2].splice(i,1)
+  if(selected===id)selected=null
+  save('삭제',o)
+}
+const short=s=>{s=String(s).replace(/\s+/g,' ');return s.length>12?s.slice(0,12)+'…':s}
 function seek(i,playing=false){
   if(!playing||i===events().length){clearInterval(timer);timer=null}
   const move=i-(past<0?events().length:past)
@@ -271,9 +309,9 @@ function ask(title,fn,val=''){
   dialog.querySelector('input').select()
 }
 const now=()=>new Date().toTimeString().slice(0,5)
-function save(kind){
+function save(kind,obj,detail){
   room[1]=now()
-  record(room,kind,room[1],room[2])
+  record(room,kind,room[1],room[2],undefined,obj&&idOf(obj),me,detail)
   if(tool!=='pen')tool='mouse'
   paint()
 }
@@ -302,7 +340,7 @@ document.addEventListener('submit',e=>{
   const time=now()
   if(!messages().length)launchPlane()
   messages().push([me,time,m])
-  if(room){room[1]=time;record(room,'채팅',time,room[2],messages().length-1)}
+  if(room){room[1]=time;record(room,'채팅',time,room[2],messages().length-1,undefined,me)}
   chat();if(room)seek(-1);$('.log').scrollTop=99999;$('#send input').focus()
 })
 document.onclick=e=>{
@@ -340,35 +378,54 @@ document.onclick=e=>{
       if(timer||!events().length)return seek(past)
       timer=setInterval(()=>seek(past+1,true),1600)
       return seek(past<0||past===events().length?1:past+1,true)
-    case 'note':case 'text':return ask(key==='note'?'새 메모':'텍스트 입력',v=>{room[2].push([key==='note'?'yellow':'plain','',v,220,350,0]);save(key==='note'?'메모 추가':'텍스트 추가')})
-    case 'pen':case 'mouse':case 'trash':tool=key;paint()
+    case 'note':case 'text':return ask(key==='note'?'새 메모':'텍스트 입력',v=>{const o=[key==='note'?'yellow':'plain','',v,220,350,0];room[2].push(o);save(key==='note'?'메모 추가':'텍스트 추가',o)})
+    case 'pen':case 'mouse':case 'trash':tool=key;selected=null;paint();return
+    case 'elhist':{ // 우클릭 메뉴에서 열면 메뉴 자리에, 시계 버튼에서 열면 버튼 바로 아래에
+      const menu=e.target.closest('.el-pop')?.getBoundingClientRect()
+      return showHistory(i,menu?{left:menu.left,bottom:menu.top-6}:e.target.closest('[data-a]').getBoundingClientRect())
+    }
+    case 'eldelete':return removeEl(i)
+    case 'elseek':return seek(i)
   }
 }
 document.ondblclick=e=>{
   const el=e.target.closest('.card')
-  if(!el||past>=0||tool!=='mouse')return
-  const obj=room[2][el.dataset.id]
-  ask('내용 수정',v=>{if(obj[2]===v)return;obj[2]=v;save('내용 수정')},obj[2])
+  if(!el||past>=0||tool!=='mouse'||e.target.closest('button'))return
+  const obj=room[2][el.dataset.id], old=obj[2]
+  ask('내용 수정',v=>{if(old===v)return;obj[2]=v;save('내용 수정',obj,`"${short(old)}" → "${short(v)}"`)},old)
 }
+// 우클릭 메뉴: 변경 이력 보기, 삭제
+document.addEventListener('contextmenu',e=>{
+  const el=e.target.closest('#paper [data-el]')
+  if(!el||past>=0)return
+  e.preventDefault()
+  selected=+el.dataset.el;markSelected()
+  popup(btn('elhist:'+selected,'clock','변경 이력 보기')+btn('eldelete:'+selected,'trash','삭제','danger'),{left:e.clientX,bottom:e.clientY-6})
+})
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.el-pop'))$('.el-pop')?.remove()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('.el-pop')?.remove()})
 document.onpointerdown=e=>{
   if(e.target.matches('.scrubber input'))startScrub(e)
   const p=e.target.closest('#paper')
-  if(!p||past>=0||e.button)return
+  if(!p||past>=0||e.button||e.target.closest('button'))return
   const el=e.target.closest('[data-id]'),r=p.getBoundingClientRect(),s=r.width/840
   const xy=a=>[(a.clientX-r.left)/s,(a.clientY-r.top)/s]
-  if(tool==='trash'&&el){room[2].splice(el.dataset.id,1);return save('삭제')}
+  if(tool==='trash'&&el)return removeEl(+el.dataset.el)
   if(tool==='pen'){
     let d=['line','','M'+xy(e).join(' ')+' l0.01 0']
     room[2].push(d)
     document.onpointermove=a=>{d[2]+=' L'+xy(a).join(' ');paint()}
-    document.onpointerup=()=>{document.onpointermove=document.onpointerup=null;save('펜 획')}
-  }else if(el?.classList.contains('card')){
+    document.onpointerup=()=>{document.onpointermove=document.onpointerup=null;save('펜 획',d)}
+  }else if(!el?.classList.contains('card')){
+    // 빈 곳을 누르면 선택 해제, 펜 획을 누르면 그 획을 선택
+    selected=el?+el.dataset.el:null;markSelected()
+  }else{
     const obj=room[2][el.dataset.id],x=obj[3],y=obj[4]
     let moved=false
     document.onpointerup=()=>{
       document.onpointermove=document.onpointerup=null
-      if(!moved)return
-      if(x!==obj[3]||y!==obj[4])save('이동')
+      if(!moved){selected=idOf(obj);return markSelected()}
+      if(x!==obj[3]||y!==obj[4])save('이동',obj)
     }
     document.onpointermove=a=>{
       moved=true
