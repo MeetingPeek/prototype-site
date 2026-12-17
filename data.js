@@ -16,13 +16,17 @@ const samples = [
   ['데이터 모델 논의', '10:04', [], []]
 ]
 const spaces = [
-  {name:'미팅피크', initials:'MP', members:['이서윤','박지호','최민준'], rooms:samples, messages:[['박지호','10:00','오늘은 첫 진입 플로우부터 정해 보자.']]},
-  {name:'알고리즘 스터디',initials:'알',members:['이서윤'],rooms:[],messages:[]}
+  {name:'미팅피크', initials:'MP', owner:'이서윤', members:['이서윤','박지호','최민준'], rooms:samples, messages:[['박지호','10:00','오늘은 첫 진입 플로우부터 정해 보자.']]},
+  {name:'알고리즘 스터디',initials:'알',owner:'이서윤',members:['이서윤'],rooms:[],messages:[]}
 ]
-let friends=['박지호']
+let friends=['박지호','한유진']
 // 친구 요청은 아이디로 보냅니다. 데모용 가입자 [아이디, 닉네임]
-const users=[['jiho','박지호'],['yunha','김윤하'],['minjun','최민준'],['dahye','정다혜']]
+const users=[['jiho','박지호'],['yunha','김윤하'],['minjun','최민준'],['dahye','정다혜'],['yujin','한유진']]
 // 받은 요청: 친구 요청과 워크스페이스 초대를 한곳에서 봅니다. 최민준은 링크로 들어온, 아직 친구가 아닌 멤버.
+// 접속 상태 (데모). WebSocket 연결과 끊김으로 메모리에서만 관리하고, 마지막 접속 시각만 저장합니다.
+// 값이 있으면 접속 중이고, space와 room이 있으면 그 회의에 들어가 있어요. 없으면 lastSeen을 보여줘요.
+const presence={'박지호':{space:'미팅피크',room:'첫 진입 플로우 설계'},'김윤하':{}}
+const lastSeen={'한유진':'3시간 전','최민준':'어제','정다혜':'어제'}
 let requests=[{type:'friend',from:'김윤하'},{type:'invite',from:'박지호',space:'캡스톤 디자인'}], sent=[]
 const paths={
  users:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12 7a3.6 3.6 0 1 1-7.2 0A3.6 3.6 0 1 1 12 7 M16 4q6 3 0 6 M18 14q4 1 4 6',
@@ -35,5 +39,5 @@ const paths={
  undo:'M8 5L2 11l6 6M3 11h12q7 0 6 8',clock:'M4 7a9 9 0 1 1-1 8M3 3v5h5M12 7v6l4 2',
  send:'M12 20V4M5 11l7-7 7 7', play:'M6 4v16l13-8z',pause:'M8 5v14M16 5v14',
  logout:'M10 4H4v16h6M9 12h13M17 7l5 5-5 5', trash:'M3 6h18M9 3h6M6 6l1 15h10l1-15M10 10v7M14 10v7',
- minus:'M5 12h14', text:'M4 7V4h16v3M12 4v16M8 20h8'
+ minus:'M5 12h14',crown:'M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z', text:'M4 7V4h16v3M12 4v16M8 20h8'
 }

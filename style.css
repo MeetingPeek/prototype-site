@@ -407,3 +407,20 @@ dialog .find-result:not(:empty){margin-top:var(--s3)}dialog .find-result p{margi
 .join .avatar{width:56px;height:56px;font-size:18px;margin:8px auto 0}
 .join p small{color:var(--muted)}
 .join .primary{width:100%;padding:var(--s3)}
+/* 접속 표시와 방장 */
+.avatar{position:relative}
+.avatar.on::after{content:'';position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border-radius:50%;background:#2fbf71;border:2px solid white}
+.avatar.off{opacity:.45}
+.away .name{color:var(--muted)}
+.state.online{color:#1f9a5a;font-weight:600}
+.split aside h3{font-size:13px;color:var(--muted);margin:0 0 var(--s2)}.split aside h3 small{color:var(--ink)}
+.split aside h3.offline{margin-top:var(--s5)}
+.split aside p{align-items:flex-start}.split aside p .avatar{margin-top:2px}
+.name{display:flex;align-items:center;gap:4px;font-weight:600}
+.crown{display:inline-grid;color:#d49b00}.crown svg{width:14px;height:14px;fill:var(--sun);stroke-width:2}
+.where{display:block;padding:2px 0;font-size:12px;color:#1f9a5a;text-align:left;background:none;border:0}
+.where:hover{text-decoration:underline;background:none;transform:none}
+.members .avatar.on::after{border-color:var(--paper)}
+.split aside p .grow{min-width:0}.name{white-space:nowrap}
+.where{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.split aside .small{padding:3px 8px;font-size:12px;gap:2px}.split aside .small svg{width:14px;height:14px}
