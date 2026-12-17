@@ -32,7 +32,13 @@ function renderPage(){
     ${btn('login','back','다른 방법으로 로그인')}
     <small>가입하면 구글로도, 아이디로도 로그인할 수 있어요.</small></article></main>`;return
   }
-  $('#app').innerHTML=`<header>${brand}<span class="grow"></span>${btn('friends','users','친구','friendLink')}${btn('profile','',avatar(me)+'이서윤','','내 프로필')}</header>
+  if(page==='join'){
+    // 초대 링크로 들어온 화면 (/chatroom/invite/{token}). 링크만 있으면 친구가 아니어도 들어올 수 있어요.
+    $('#app').innerHTML=`<main class="center dots"><article class="welcome join"><strong>MeetingPeek</strong>${avatar(linkInvite.from)}<h1>${esc(linkInvite.from)}님이 초대했어요</h1>
+    <p><b>${esc(linkInvite.space)}</b> 워크스페이스<br><small>멤버 ${linkInvite.members.length}명 · ${linkInvite.members.map(esc).join(', ')}</small></p>
+    ${btn('joinlink','','참여하기','primary')}${btn('friends','','나중에','outline')}</article></main>`;return
+  }
+  $('#app').innerHTML=`<header>${brand}<span class="grow"></span>${btn('friends','users','친구'+(requests.length?`<span class="badge">${requests.length}</span>`:''),'friendLink',requests.length?`친구, 받은 요청 ${requests.length}개`:'친구')}${btn('profile','',avatar(me)+'이서윤','','내 프로필')}</header>
   <main><nav>${page==='noSpaces'?'':spaces.map((s,i)=>btn('space:'+i,'',esc(s.initials),'tile '+(s===space&&page!=='friends'?'selected ':'')+['yellow','blue','green'][i%3],s.name)).join('')}${btn('addspace','plus','','tile dashed','워크스페이스 만들기')}</nav>
   ${specialScreen(page)||(page==='friends'?list(true):room?board():list(false))}</main>`
   if(room){fit();paint();chat()}
@@ -81,11 +87,49 @@ function lonelyFriend(){
 function list(isFriend){
   const people=isFriend?friends:space.members
   const search=isFriend&&people.length?'<input type="search" id="friend-search" aria-label="친구 검색" placeholder="친구 이름 검색"><div class="search-result"></div>':''
-  return `<section class="home"><div class="row"><h2>${isFriend?'친구 목록':esc(space.name)}</h2>${isFriend?btn('addfriend','plus','친구 추가','primary'):btn('invite','users','멤버 초대','outline')}</div>
+  return `<section class="home"><div class="row"><h2>${isFriend?'친구 목록':esc(space.name)}</h2>${isFriend?btn('addfriend','plus','친구 추가','primary'):btn('invite','users','멤버 초대','outline')+btn('leave','logout','','plain','워크스페이스 나가기')}</div>
   ${isFriend?'':`<div class="tabs">${btn('home','board','회의 목록',page==='home'?'active':'')}${btn('common','chat','공용 채팅',page==='common'?'active':'')}</div>`}
-  <div class="split"><div class="content">${search}${isFriend?people.map(n=>`<div class="item friend-row">${avatar(n)}${esc(n)}</div>`).join('')||lonelyFriend():
+  <div class="split"><div class="content">${isFriend?inbox():''}${search}${isFriend?people.map(n=>`<div class="item friend-row">${avatar(n)}${esc(n)}</div>`).join('')||lonelyFriend():
   page==='common'?'<div class="conversation"></div>':`<div class="row"><h3>회의 ${space.rooms.length}</h3>${btn('create','plus','새 회의','primary')}</div>${space.rooms.map(([n,t],i)=>`<div class="item">${btn('open:'+i,'board',esc(n),'grow',n)}<small>이서윤 · ${t}</small>${btn('rename:'+i,'pen','','','제목 수정')}${btn('delete:'+i,'trash','','','회의 삭제')}</div>`).join('')||vignette('idea','새 회의에서 첫 아이디어를 펼쳐보세요.')}`}</div>
-  ${isFriend?'':`<aside><h3>멤버 ${people.length}</h3>${people.map(n=>`<p>${avatar(n)}${esc(n)}</p>`).join('')}</aside>`}</div></section>`
+  ${isFriend?'':`<aside><h3>멤버 ${people.length}</h3>${people.map(member).join('')}</aside>`}</div></section>`
+}
+// 받은 요청(친구 요청, 워크스페이스 초대)과 내가 보낸 친구 요청
+function inbox(){
+  const got=requests.map((r,i)=>`<div class="item request">${avatar(r.from)}<span class="grow">${r.type==='friend'?`<b>${esc(r.from)}</b>님이 친구 요청을 보냈어요`:`<b>${esc(r.from)}</b>님이 <b>${esc(r.space)}</b> 워크스페이스에 초대했어요`}</span>
+    ${btn('accept:'+i,'',r.type==='friend'?'수락':'참여','primary small')}${btn('decline:'+i,'','거절','outline small')}</div>`).join('')
+  const out=sent.map((n,i)=>`<div class="item request">${avatar(n)}<span class="grow">${esc(n)} <small>요청 보냄 · 수락을 기다리는 중</small></span>${btn('cancelreq:'+i,'','취소','outline small')}</div>`).join('')
+  return (got?`<h3 class="inbox-title">받은 요청 <small>${requests.length}</small></h3>${got}`:'')+(out?`<h3 class="inbox-title">보낸 요청 <small>${sent.length}</small></h3>${out}`:'')+(got||out?'<h3 class="inbox-title">친구</h3>':'')
+}
+// 워크스페이스 멤버. 링크로 들어온 사람은 친구가 아닐 수 있어서 바로 친구 요청을 보낼 수 있어요.
+function member(n){
+  const action=n===me?'<small>나</small>':friends.includes(n)?'':sent.includes(n)?'<small class="state">요청 보냄</small>':btn('befriend:'+space.members.indexOf(n),'plus','친구 요청','outline small',n+'에게 친구 요청')
+  return `<p>${avatar(n)}<span class="grow">${esc(n)}</span>${action}</p>`
+}
+// 워크스페이스 아이콘 글자: 한글은 한 글자, 영어는 두 글자까지
+const initialsOf=n=>{const t=n.trim();return /^[가-힣ㄱ-ㅎ]/.test(t)?t[0]:t.slice(0,2).toUpperCase()}
+const linkInvite={from:'정다혜',space:'졸업 작품',members:['정다혜','최민준']}
+function toast(text){
+  $('.toast')?.remove()
+  document.body.insertAdjacentHTML('beforeend',`<div class="toast" role="status">${esc(text)}</div>`)
+  setTimeout(()=>$('.toast')?.remove(),2600)
+}
+// 친구 요청 보내기. 데모라서 3초 뒤 상대가 수락한 것처럼 바뀝니다.
+function sendRequest(name){
+  if(friends.includes(name)||sent.includes(name))return
+  sent.push(name);render()
+  setTimeout(()=>{
+    if(!sent.includes(name))return
+    sent.splice(sent.indexOf(name),1);friends.push(name)
+    toast(name+'님이 친구 요청을 수락했어요')
+    if(!dialog.open)render()
+  },3000)
+}
+function inviteModal(){
+  const rows=friends.map((n,j)=>`<div class="item">${avatar(n)}<span class="grow">${esc(n)}</span>${space.members.includes(n)?'<small class="state">참여 중</small>':space.invited?.includes(n)?'<small class="state">초대함</small>':btn('join:'+j,'plus','초대','outline small',n+' 초대')}</div>`).join('')
+  modal('멤버 초대',`<div class="invite"><h4>친구 초대</h4>${rows||'<p>초대할 친구가 없어요.</p>'}
+    <h4>링크로 초대</h4><p class="hint">링크만 있으면 친구가 아니어도 들어올 수 있어요.</p>
+    <div class="link-row"><input readonly aria-label="초대 링크" value="${location.origin+location.pathname}#view=join"><button type="button" class="outline small" data-a="copylink">복사</button></div>
+    ${btn('openlink','','링크로 들어온 화면 보기 (데모)','plain small')}</div>`)
 }
 function board(){
   return `<section class="work"><div class="row heading">${btn('home','back',esc(space.name),'crumb','회의 목록으로')}<span>/</span><h2>${esc(room[0])}</h2><div class="grow"></div>${btn('invite','',space.members.slice(0,3).map(avatar).join('')+icon('plus'),'members','멤버 초대')}</div>
@@ -369,6 +413,13 @@ function checkAccount(form){
 }
 document.addEventListener('submit',e=>{
   if(e.target.id==='login'||e.target.id==='signup'){e.preventDefault();return checkAccount(e.target)}
+  if(e.target.id==='find-friend'){
+    e.preventDefault()
+    const id=e.target.querySelector('input').value.trim().toLowerCase(), j=users.findIndex(([u])=>u===id), n=users[j]?.[1]
+    $('.find-result').innerHTML=j<0?'<p>그 아이디를 찾을 수 없어요.</p>':
+      `<div class="item">${avatar(n)}<span class="grow">${esc(n)} <small>@${esc(id)}</small></span>${friends.includes(n)?'<small class="state">이미 친구예요</small>':sent.includes(n)?'<small class="state">요청 보냄</small>':btn('request:'+j,'plus','친구 요청','primary small')}</div>`
+    return
+  }
   if(e.target.id!=='send')return
   e.preventDefault();const m=e.target.querySelector('input').value.trim()
   if(!m)return
@@ -382,7 +433,7 @@ document.onclick=e=>{
   const a=e.target.closest('[data-a]')?.dataset.a
   if(!a)return
   const [key,id]=a.split(':'),i=+id
-  dialog.close()
+  if(key!=='copylink')dialog.close()
   switch(key){
     case 'profile':return modal('이서윤',btn('login','logout','로그아웃','outline'))
     case 'close':return
@@ -392,13 +443,38 @@ document.onclick=e=>{
     case 'open':return go('room',space.rooms[i])
     case 'clearsearch':$('#friend-search').value='';searchFriends('');return $('#friend-search').focus()
     case 'reconnect':return go('room',samples.find(r=>r.demo)||samples[0])
-    case 'addspace':return ask('워크스페이스 이름',n=>{space={name:n,initials:n.slice(0,2),members:[me],rooms:[],messages:[]};spaces.push(space);go('home')})
-    case 'addfriend':return ask('친구 이름 · 데모',n=>{if(friends.includes(n)||n===me)return
-      friends.push(n)
-      if(friends.length===1)celebrate()
-      else render()})
-    case 'invite':return modal('친구 초대',friends.map((n,j)=>space.members.includes(n)?'<p>'+esc(n)+' · 참여 중</p>':btn('join:'+j,'plus',esc(n),'outline',n)).join('')+btn('friends','users','친구 목록'))
-    case 'join':space.members.push(friends[i]);return render()
+    case 'addspace':return ask('워크스페이스 이름',n=>{space={name:n,initials:initialsOf(n),members:[me],rooms:[],messages:[]};spaces.push(space);go('home')})
+    case 'addfriend': // 아이디로 찾아서 요청을 보냅니다 (데모 아이디: yunha, minjun, dahye)
+      modal('친구 추가','<form id="find-friend"><input aria-label="친구 아이디" placeholder="친구 아이디 (예: dahye)" autocomplete="off" required><button class="primary">찾기</button></form><div class="find-result" role="status"></div>')
+      return $('#find-friend input').focus()
+    case 'request':dialog.close();return sendRequest(users[i][1])
+    case 'invite':return inviteModal()
+    case 'join':{ // 초대를 보내면 "초대함", 3초 뒤 상대가 참여한 것처럼
+      const n=friends[i], s=space;(s.invited??=[]).push(n);inviteModal()
+      return setTimeout(()=>{s.invited.splice(s.invited.indexOf(n),1);s.members.push(n);toast(n+'님이 '+s.name+'에 참여했어요')
+        if(dialog.open&&$('dialog .invite')&&space===s)inviteModal();else if(!dialog.open)render()},3000)
+    }
+    case 'copylink':{const b=e.target.closest('button');navigator.clipboard?.writeText($('dialog .link-row input').value).catch(()=>{});b.textContent='복사됨';return}
+    case 'openlink':return go('join')
+    case 'joinlink':{
+      let s=spaces.find(x=>x.name===linkInvite.space)
+      if(!s){s={name:linkInvite.space,initials:initialsOf(linkInvite.space),members:[...linkInvite.members,me],rooms:[],messages:[]};spaces.push(s)}
+      space=s;toast(s.name+'에 참여했어요');return go('home')
+    }
+    case 'accept':case 'decline':{
+      const [r]=requests.splice(i,1)
+      if(key==='decline')return render()
+      if(r.type==='invite'){
+        space={name:r.space,initials:initialsOf(r.space),members:[r.from,me],rooms:[],messages:[]};spaces.push(space)
+        toast(r.space+'에 참여했어요');return go('home')
+      }
+      friends.push(r.from)
+      return friends.length===1?celebrate():render()
+    }
+    case 'cancelreq':sent.splice(i,1);return render()
+    case 'befriend':return sendRequest(space.members[i])
+    case 'leave':return modal(`${esc(space.name)}에서 나갈까요?`,'<p>다시 들어오려면 초대를 받아야 해요.</p><form><button class="primary">나가기</button></form>',()=>{
+      spaces.splice(spaces.indexOf(space),1);space=spaces[0];toast('워크스페이스에서 나왔어요');go(space?'home':'noSpaces')})
     case 'create':return ask('새 회의 제목',n=>{space.rooms.unshift([n,now(),[],[]]);go('room',space.rooms[0])})
     case 'rename':return ask('회의 제목 수정',n=>{space.rooms[i][0]=n;space.rooms[i][1]=now();render()},space.rooms[i][0])
     case 'delete':return modal('이 회의를 삭제할까요?',`<p>${esc(space.rooms[i][0])}의 보드와 채팅도 삭제됩니다.</p><form><button class="primary">삭제</button></form>`,()=>{space.rooms.splice(i,1);render()})

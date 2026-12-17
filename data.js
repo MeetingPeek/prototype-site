@@ -16,10 +16,14 @@ const samples = [
   ['데이터 모델 논의', '10:04', [], []]
 ]
 const spaces = [
-  {name:'미팅피크', initials:'MP', members:['이서윤','박지호'], rooms:samples, messages:[['박지호','10:00','오늘은 첫 진입 플로우부터 정해 보자.']]},
+  {name:'미팅피크', initials:'MP', members:['이서윤','박지호','최민준'], rooms:samples, messages:[['박지호','10:00','오늘은 첫 진입 플로우부터 정해 보자.']]},
   {name:'알고리즘 스터디',initials:'알',members:['이서윤'],rooms:[],messages:[]}
 ]
 let friends=['박지호']
+// 친구 요청은 아이디로 보냅니다. 데모용 가입자 [아이디, 닉네임]
+const users=[['jiho','박지호'],['yunha','김윤하'],['minjun','최민준'],['dahye','정다혜']]
+// 받은 요청: 친구 요청과 워크스페이스 초대를 한곳에서 봅니다. 최민준은 링크로 들어온, 아직 친구가 아닌 멤버.
+let requests=[{type:'friend',from:'김윤하'},{type:'invite',from:'박지호',space:'캡스톤 디자인'}], sent=[]
 const paths={
  users:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12 7a3.6 3.6 0 1 1-7.2 0A3.6 3.6 0 1 1 12 7 M16 4q6 3 0 6 M18 14q4 1 4 6',
  plus:'M12 4v16M4 12h16', back:'M15 5l-7 7 7 7', close:'M5 5l14 14M19 5L5 19',

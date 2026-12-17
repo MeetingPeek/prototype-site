@@ -387,3 +387,23 @@ main:has([data-a="addspace"]:is(:hover,:focus-visible,:active)) .box .buddy{tran
 .keys kbd{font:inherit;font-size:11px;padding:1px 5px;border:1px solid rgb(10 24 49/.25);border-bottom-width:2px;border-radius:5px;background:rgb(255 255 255/.6)}
 .keys i{font-style:normal;margin:0 3px;color:rgb(10 24 49/.5)}
 @media (prefers-reduced-motion:reduce){.keys dl{transition:none}}
+/* 친구 요청, 워크스페이스 초대 */
+.friendLink{position:relative}
+.badge{position:absolute;top:2px;left:22px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#ff5d73;color:white;font-size:11px;font-weight:800;line-height:17px;text-align:center;border:1.5px solid white}
+.small{padding:4px 10px;font-size:13px;flex:none}
+.item small.state,aside small{color:var(--muted);font-size:12px;flex:none;display:inline}
+.inbox-title{margin:var(--s4) 0 var(--s1);font-size:14px;color:var(--muted)}.inbox-title small{color:var(--ink)}
+.request{padding:var(--s3) var(--s2);background:rgb(255 223 117/.14)}
+.request .grow{line-height:1.4}.request .grow small{display:block;color:var(--muted)}
+.split aside p{gap:8px}.split aside p .grow{flex:1}
+.invite{display:grid;gap:6px;min-width:min(360px,80vw)}
+.invite h4{margin:var(--s3) 0 0;font-size:14px}.invite .hint{text-align:left;padding:0;margin:0;color:var(--muted);font-size:13px}
+.invite .item{margin:0}
+.link-row{display:flex;gap:6px;margin:0}.link-row input{flex:1;min-width:0;font-size:12px;color:var(--muted)}
+dialog .find-result:not(:empty){margin-top:var(--s3)}dialog .find-result p{margin:0;color:var(--muted)}
+.toast{position:fixed;z-index:50;left:50%;bottom:28px;translate:-50% 0;padding:10px 18px;border:var(--edge);border-radius:14px;background:white;box-shadow:var(--shadow);font-weight:600;animation:toast 2.6s ease both}
+@keyframes toast{0%{opacity:0;translate:-50% 10px}8%,85%{opacity:1;translate:-50% 0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+.join .avatar{width:56px;height:56px;font-size:18px;margin:8px auto 0}
+.join p small{color:var(--muted)}
+.join .primary{width:100%;padding:var(--s3)}

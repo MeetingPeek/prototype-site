@@ -11,7 +11,7 @@ const review = (() => {
   const demoRooms = [...samples], regularFriends=friends, emptyFriends=[]
   const screens = {
     room:'회의 보드',catchup:'AI 캐치업',home:'워크스페이스',common:'공용 채팅',
-    friends:'친구 목록',login:'로그인',loginError:'로그인 실패',signup:'가입 정보 입력',noFriends:'친구 없음',noRooms:'회의 없음',
+    friends:'친구 목록',join:'초대 링크로 참여',login:'로그인',loginError:'로그인 실패',signup:'가입 정보 입력',noFriends:'친구 없음',noRooms:'회의 없음',
     blank:'빈 회의',replay:'회의 복기 UX',noSpaces:'워크스페이스 없음',
     search:'검색 결과 없음',offline:'연결 끊김',lost:'404 페이지',history:'과거 시점'
   }
