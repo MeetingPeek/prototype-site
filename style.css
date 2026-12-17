@@ -113,6 +113,7 @@ form input{padding:var(--s2) var(--s1);outline:0;min-width:0;flex:1;border:0}
 form .primary{padding:var(--s2);flex:none}
 .home{padding:var(--s8) clamp(var(--s6),4vw,56px) 0;overflow:auto;background:white}
 .home .row,.item,dialog .row{justify-content:space-between}
+.home>.row>h2{margin-right:auto}
 .tabs{margin:var(--s5) 0 0;gap:var(--s5);border-bottom:1px solid var(--line)}
 .tabs button{padding:var(--s3) 2px;border-radius:0;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button:hover{background:transparent;color:var(--ink);transform:none}
