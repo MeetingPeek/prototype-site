@@ -278,7 +278,6 @@ function restoreEl(id){
   if(!src)return
   const o=structuredClone(src)
   o[6]=undefined;o[7]=id // 새 번호를 받고, 원래 요소 번호를 기억
-  if(o[0]!=='line'&&room[2].some(c=>c[6]===id)){o[3]=Math.min(750,o[3]+28);o[4]=Math.min(440,o[4]+28)} // 원본이 아직 있으면 살짝 옆에
   room[2].push(o)
   clearInterval(timer);timer=null;past=-1
   save('되살림',o,`${event.time} 시점에서`)
