@@ -4,12 +4,12 @@ const icon=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 const btn=(action,k,label='',cls='',tip=label)=>`<button type="button" data-a="${action}" class="${cls}" title="${esc(tip)}" aria-label="${esc(tip)}">${k?icon(k):''}${label}</button>`
 const avatar=n=>`<i class="avatar ${n==='이서윤'?'blue':'yellow'}">${esc(n.slice(-2))}</i>`
 const brand='<strong><img src="logo.png" alt="">MeetingPeek</strong>'
-let space=spaces[0],room=samples[0],page='room',past=-1,tool='mouse',timer,zoom=1,unit='event',selected=null,nextId=0
+let space=spaces[0],room=samples[0],page='room',past=-1,tool='mouse',timer,zoom=1,unit='event',sel=new Set(),nextId=0
 const me='이서윤',messages=()=>room?room[3]:space.messages
 // 캔버스 요소마다 고정 번호를 붙여 둡니다 (배열 7번째 칸). 순서가 바뀌거나 지워져도 이력을 찾을 수 있게.
 const idOf=o=>o[6]??=++nextId
 function go(next,r=null){
-  clearInterval(timer);timer=null;past=-1;tool='mouse';zoom=1;selected=null;room=r;page=next;dialog.close();render()
+  clearInterval(timer);timer=null;past=-1;tool='mouse';zoom=1;sel.clear();room=r;page=next;dialog.close();render()
 }
 function render(){
   renderPage()
@@ -89,7 +89,7 @@ function list(isFriend){
 }
 function board(){
   return `<section class="work"><div class="row heading">${btn('home','back',esc(space.name),'crumb','회의 목록으로')}<span>/</span><h2>${esc(room[0])}</h2><div class="grow"></div>${btn('invite','',space.members.slice(0,3).map(avatar).join('')+icon('plus'),'members','멤버 초대')}</div>
-  <div class="dots canvas"><div class="tools"></div><div id="paper"></div><div class="timeline"></div>${assistantPanel()}</div></section><aside class="conversation"></aside>`
+  <div class="dots canvas">${keysHelp()}<div class="tools"></div><div id="paper"></div><div class="timeline"></div>${assistantPanel()}</div></section><aside class="conversation"></aside>`
 }
 // Separate moving parts, drawn to match the supplied MeetingPeek logo.
 function mascotArt(){
@@ -261,27 +261,32 @@ for(const r of samples){
     record(r,'채팅',time,r[2].slice(0,count),i,undefined,who)
   })
 }
+// 캔버스 왼쪽 위의 작은 단축키 도움말. 마우스를 올리거나 포커스하면 그 자리에서 오른쪽 아래로 펼쳐집니다.
+const keysHelp=()=>`<div class="keys"><button aria-label="단축키 도움말" aria-describedby="keys-list">?</button><dl id="keys-list" role="tooltip">${[
+  ['클릭','선택'],['Ctrl / Shift + 클릭','여러 개 선택'],['Shift + 드래그','범위 선택'],['Ctrl + A','전체 선택'],
+  ['드래그','선택한 것 옮기기'],['더블클릭','내용 수정'],['우클릭','이력, 삭제'],['Delete','선택 삭제'],['Esc','선택 해제'],
+  ['빈 곳 드래그, 휠','화면 이동 (실제 서비스)']].map(([k,v])=>`<dt>${k.split(/\s*([+/,])\s*/).map(w=>/^[+,/]$/.test(w)?`<i>${w}</i>`:`<kbd>${w}</kbd>`).join('')}</dt><dd>${v}</dd>`).join('')}</dl></div>`
 // 요소 선택 표시와 아주 작은 변경 이력 버튼. 다시 그리지 않고 표시만 바꿔야 더블클릭 수정이 그대로 동작합니다.
 function markSelected(){
   document.querySelectorAll('#paper .selected').forEach(n=>n.classList.remove('selected'))
   document.querySelectorAll('.el-history').forEach(n=>n.remove())
-  if(selected===null)return
-  const el=$(`#paper [data-el="${selected}"]`)
-  if(!el)return
-  el.classList.add('selected')
+  sel.forEach(id=>$(`#paper [data-el="${id}"]`)?.classList.add('selected'))
+  if(sel.size!==1)return // 여러 개를 고르면 작은 버튼 대신 우클릭 메뉴로
+  const [id]=sel, el=$(`#paper [data-el="${id}"]`)
   // 과거 시점에서는 변경 이력 대신 "현재로 가져오기" 버튼 (시나리오 S-3, F-018)
-  if(el.classList.contains('card'))el.insertAdjacentHTML('beforeend',past>=0?btn('restore:'+selected,'undo','','el-history','현재로 가져오기'):btn('elhist:'+selected,'clock','','el-history','변경 이력'))
+  if(el?.classList.contains('card'))el.insertAdjacentHTML('beforeend',past>=0?btn('restore:'+id,'undo','','el-history','현재로 가져오기'):btn('elhist:'+id,'clock','','el-history','변경 이력'))
 }
-// 과거 시점의 요소를 복사해 현재 캔버스에 새 요소로 만들고, 새 이벤트(되살림)로 기록합니다.
-function restoreEl(id){
-  const event=events()[past-1], src=event?.board.find(o=>o[6]===id)
-  if(!src)return
-  const o=structuredClone(src)
-  o[6]=undefined;o[7]=id // 새 번호를 받고, 원래 요소 번호를 기억
-  room[2].push(o)
+// 과거 시점의 요소들을 복사해 현재 캔버스에 새 요소로 만들고, 하나씩 새 이벤트(되살림)로 기록합니다.
+function restoreEls(ids){
+  const event=events()[past-1]
+  const made=ids.map(id=>event?.board.find(o=>o[6]===id)).filter(Boolean).map(src=>{
+    const o=structuredClone(src);o[7]=src[6];o[6]=undefined // 새 번호를 받고, 원래 요소 번호를 기억
+    room[2].push(o);idOf(o);return o
+  })
+  if(!made.length)return
   clearInterval(timer);timer=null;past=-1
-  save('되살림',o,`${event.time} 시점에서`)
-  selected=o[6];markSelected()
+  sel=new Set(made.map(o=>o[6]))
+  made.forEach(o=>save('되살림',o,`${event.time} 시점에서`))
   $('.log').scrollTop=99999
 }
 function popup(html,at){
@@ -302,14 +307,29 @@ function removeEl(id){
   const i=room[2].findIndex(o=>o[6]===id)
   if(i<0)return
   const [o]=room[2].splice(i,1)
-  if(selected===id)selected=null
+  sel.delete(id)
   save('삭제',o)
+}
+const removeEls=ids=>ids.forEach(removeEl)
+// 범위 선택: Shift + 빈 곳 드래그. 상자에 닿은 요소를 모두 고릅니다.
+function marquee(e,p){
+  e.preventDefault()
+  const base=new Set(sel), r=p.getBoundingClientRect(), s=r.width/840, box=document.createElement('div')
+  box.className='marquee';p.append(box)
+  document.onpointermove=a=>{
+    const L=Math.min(e.clientX,a.clientX),T=Math.min(e.clientY,a.clientY),R=Math.max(e.clientX,a.clientX),B=Math.max(e.clientY,a.clientY)
+    box.style.cssText=`left:${(L-r.left)/s}px;top:${(T-r.top)/s}px;width:${(R-L)/s}px;height:${(B-T)/s}px`
+    sel=new Set(base)
+    p.querySelectorAll('[data-el]').forEach(n=>{const b=n.getBoundingClientRect();if(b.left<R&&b.right>L&&b.top<B&&b.bottom>T)sel.add(+n.dataset.el)})
+    markSelected()
+  }
+  document.onpointerup=()=>{document.onpointermove=document.onpointerup=null;box.remove()}
 }
 const short=s=>{s=String(s).replace(/\s+/g,' ');return s.length>12?s.slice(0,12)+'…':s}
 function seek(i,playing=false){
   if(!playing||i===events().length){clearInterval(timer);timer=null}
   const move=i-(past<0?events().length:past)
-  past=i;selected=null
+  past=i;sel.clear()
   pose(move)
   paint();$('.log').scrollTop=99999
 }
@@ -394,13 +414,13 @@ document.onclick=e=>{
       timer=setInterval(()=>seek(past+1,true),1600)
       return seek(past<0||past===events().length?1:past+1,true)
     case 'note':case 'text':return ask(key==='note'?'새 메모':'텍스트 입력',v=>{const o=[key==='note'?'yellow':'plain','',v,220,350,0];room[2].push(o);save(key==='note'?'메모 추가':'텍스트 추가',o)})
-    case 'pen':case 'mouse':case 'trash':tool=key;selected=null;paint();return
+    case 'pen':case 'mouse':case 'trash':tool=key;sel.clear();paint();return
     case 'elhist':{ // 우클릭 메뉴에서 열면 메뉴 자리에, 시계 버튼에서 열면 버튼 바로 아래에
       const menu=e.target.closest('.el-pop')?.getBoundingClientRect()
       return showHistory(i,menu?{left:menu.left,bottom:menu.top-6}:e.target.closest('[data-a]').getBoundingClientRect())
     }
-    case 'eldelete':return removeEl(i)
-    case 'restore':return restoreEl(i)
+    case 'eldelete':return removeEls(id.split(',').map(Number))
+    case 'restore':return restoreEls(id.split(',').map(Number))
     case 'elseek':return seek(i)
   }
 }
@@ -415,42 +435,54 @@ document.addEventListener('contextmenu',e=>{
   const el=e.target.closest('#paper [data-el]')
   if(!el)return
   e.preventDefault()
-  selected=+el.dataset.el;markSelected()
-  popup(past>=0?btn('restore:'+selected,'undo','현재로 가져오기'):
-    btn('elhist:'+selected,'clock','변경 이력 보기')+btn('eldelete:'+selected,'trash','삭제','danger'),{left:e.clientX,bottom:e.clientY-6})
+  if(!sel.has(+el.dataset.el)){sel=new Set([+el.dataset.el]);markSelected()}
+  const ids=[...sel].join(','), n=sel.size>1?sel.size+'개 ':''
+  popup(past>=0?btn('restore:'+ids,'undo',n+'현재로 가져오기'):
+    (n?'':btn('elhist:'+ids,'clock','변경 이력 보기'))+btn('eldelete:'+ids,'trash',n+'삭제','danger'),{left:e.clientX,bottom:e.clientY-6})
 })
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.el-pop'))$('.el-pop')?.remove()})
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('.el-pop')?.remove()})
+// 캔버스 단축키: Esc 선택 해제, Delete 선택 삭제, Ctrl+A 전체 선택
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('.el-pop'))return $('.el-pop').remove();sel.clear();return markSelected()}
+  if(page!=='room'||!room||dialog.open||e.target.closest('input,textarea,[contenteditable]'))return
+  if((e.key==='Delete'||e.key==='Backspace')&&sel.size&&past<0){e.preventDefault();removeEls([...sel])}
+  if(e.key.toLowerCase()==='a'&&(e.ctrlKey||e.metaKey)){e.preventDefault();sel=new Set([...document.querySelectorAll('#paper [data-el]')].map(n=>+n.dataset.el));markSelected()}
+})
 document.onpointerdown=e=>{
   if(e.target.matches('.scrubber input'))startScrub(e)
   const p=e.target.closest('#paper')
   if(!p||e.button||e.target.closest('button'))return
-  if(past>=0){const el=e.target.closest('[data-el]');selected=el?+el.dataset.el:null;return markSelected()} // 과거 시점: 선택만
-  const el=e.target.closest('[data-id]'),r=p.getBoundingClientRect(),s=r.width/840
+  const el=e.target.closest('[data-el]'),r=p.getBoundingClientRect(),s=r.width/840
   const xy=a=>[(a.clientX-r.left)/s,(a.clientY-r.top)/s]
-  if(tool==='trash'&&el)return removeEl(+el.dataset.el)
-  if(tool==='pen'){
+  if(past<0&&tool==='trash'&&el)return removeEl(+el.dataset.el)
+  if(past<0&&tool==='pen'){
     let d=['line','','M'+xy(e).join(' ')+' l0.01 0']
     room[2].push(d)
     document.onpointermove=a=>{d[2]+=' L'+xy(a).join(' ');paint()}
     document.onpointerup=()=>{document.onpointermove=document.onpointerup=null;save('펜 획',d)}
-  }else if(!el?.classList.contains('card')){
-    // 빈 곳을 누르면 선택 해제, 펜 획을 누르면 그 획을 선택
-    selected=el?+el.dataset.el:null;markSelected()
-  }else{
-    const obj=room[2][el.dataset.id],x=obj[3],y=obj[4]
-    let moved=false
-    document.onpointerup=()=>{
-      document.onpointermove=document.onpointerup=null
-      if(!moved){selected=idOf(obj);return markSelected()}
-      if(x!==obj[3]||y!==obj[4])save('이동',obj)
-    }
-    document.onpointermove=a=>{
-      moved=true
-      obj[3]=Math.max(90,Math.min(750,x+(a.clientX-e.clientX)/s))
-      obj[4]=Math.max(80,Math.min(440,y+(a.clientY-e.clientY)/s))
-      el.style.left=obj[3]+'px';el.style.top=obj[4]+'px'
-    }
+    return
+  }
+  // 선택: Ctrl(또는 Shift)+클릭으로 추가/해제, Shift+빈 곳 드래그로 범위 선택. 과거 시점에서도 고를 수 있어요.
+  const id=el&&+el.dataset.el
+  if(el&&(e.ctrlKey||e.metaKey||e.shiftKey)){sel.has(id)?sel.delete(id):sel.add(id);return markSelected()}
+  if(!el){if(e.shiftKey)return marquee(e,p);sel.clear();return markSelected()}
+  if(past>=0||!el.classList.contains('card')){sel=new Set([id]);return markSelected()}
+  // 메모 드래그: 선택된 여러 개 중 하나를 잡으면 같이 움직여요 (펜 획은 제외)
+  const group=(sel.has(id)&&sel.size>1?[...sel]:[id]).map(k=>room[2].find(o=>o[6]===k)).filter(o=>o&&o[0]!=='line')
+  const start=group.map(o=>[o[3],o[4]])
+  let moved=false
+  document.onpointerup=()=>{
+    document.onpointermove=document.onpointerup=null
+    if(!moved){sel=new Set([id]);return markSelected()}
+    group.forEach((o,j)=>{if(start[j][0]!==o[3]||start[j][1]!==o[4])save('이동',o)})
+  }
+  document.onpointermove=a=>{
+    moved=true
+    group.forEach((o,j)=>{
+      o[3]=Math.max(90,Math.min(750,start[j][0]+(a.clientX-e.clientX)/s))
+      o[4]=Math.max(80,Math.min(440,start[j][1]+(a.clientY-e.clientY)/s))
+      const n=$(`#paper [data-el="${o[6]}"]`);n.style.left=o[3]+'px';n.style.top=o[4]+'px'
+    })
   }
 }
 document.onpointercancel=()=>document.onpointerup?.()

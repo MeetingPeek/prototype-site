@@ -373,3 +373,17 @@ main:has([data-a="addspace"]:is(:hover,:focus-visible,:active)) .box .buddy{tran
  .scene,.scene *,.mascot *,.celebrating *{transition:none!important;animation:none!important}
 }
 
+/* 범위 선택 상자 */
+.marquee{position:absolute;z-index:3;border:1.5px dashed var(--ink);background:rgb(105 188 245/.12);border-radius:4px;pointer-events:none}
+/* 캔버스 왼쪽 위 단축키 도움말: 평소엔 아주 작고 흐리게, 올리면 그 자리에서 오른쪽 아래로 펼침 */
+.keys{position:absolute;z-index:4;top:12px;left:12px}
+.keys button{width:20px;height:20px;min-width:0;padding:0;border:1px solid rgb(10 24 49/.35);border-radius:50%;background:rgb(255 255 255/.5);color:rgb(10 24 49/.55);font-size:11px;font-weight:700;box-shadow:none;opacity:.6;transition:opacity .15s}
+.keys:is(:hover,:focus-within) button{opacity:1}
+.keys dl{position:absolute;top:0;left:0;margin:0;padding:30px 12px 10px;min-width:230px;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;align-items:center;
+  background:rgb(255 255 255/.82);backdrop-filter:blur(8px);border:1px solid rgb(10 24 49/.18);border-radius:12px;font-size:12px;color:var(--ink);
+  transform-origin:top left;scale:.2;opacity:0;pointer-events:none;transition:scale .16s ease-out,opacity .16s;z-index:-1}
+.keys:is(:hover,:focus-within) dl{scale:1;opacity:1;pointer-events:auto}
+.keys dt{white-space:nowrap}.keys dd{margin:0;color:rgb(10 24 49/.75)}
+.keys kbd{font:inherit;font-size:11px;padding:1px 5px;border:1px solid rgb(10 24 49/.25);border-bottom-width:2px;border-radius:5px;background:rgb(255 255 255/.6)}
+.keys i{font-style:normal;margin:0 3px;color:rgb(10 24 49/.5)}
+@media (prefers-reduced-motion:reduce){.keys dl{transition:none}}
