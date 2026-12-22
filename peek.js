@@ -30,7 +30,10 @@ const demoAnswers=[
 ]
 const groups={decided:'정해진 것',changed:'바뀐 것',open:'아직 논의 중',talk:'나눈 이야기'}
 const seqEvent=s=>events()[s-1]
-const missed=()=>events().filter((e,i)=>i>=peek.base&&e.who!==me)
+const missedIn=(r,from)=>(r.events??[]).filter((e,i)=>i>=from&&e.who!==me)
+const missed=()=>missedIn(room,peek.base)
+// 회의 목록에서 바로 보이는 못 본 변경. 개수만 세므로 AI를 부르지 않고, 누르면 회의에 들어가며 캐치업을 엽니다.
+const missedBtn=(r,i)=>{const n=missedIn(r,r.seen??0).length;return n?btn('pk:enter:'+i,'',`못 본 변경 <b>${n}</b>`,'missed small',`못 본 변경 ${n}개, 들어가서 캐치업 보기`):''}
 const labelOf=(e,i)=>(e.board.find(o=>o[6]===e.el)??events()[i-1]?.board.find(o=>o[6]===e.el))?.[2]
 const eventText=(e,i)=>{
   if(e.kind==='채팅')return `${e.who}: ${room[3][e.message]?.[2]??''}`
@@ -108,7 +111,7 @@ function peekBar(){
   if(t){
     const at=t.items[t.i], e=seqEvent(at.seq)
     strip.innerHTML=`${t.items.length>1?`<small>${t.i+1}/${t.items.length}</small>`:''}<span class="grow"><b>${esc(at.text)}</b><small>${e.time} ${e.kind==='채팅'?`${esc(e.who)}님의 말`:esc(e.kind)}</small></span>
-      ${t.items.length>1?btn('pk:tour:-1','back','','','이전 근거')+btn('pk:tour:1','back','','flip','다음 근거'):''}${btn('pk:list','','목록으로','outline small')}`
+      ${t.items.length>1?btn('pk:tour:-1','back','','','이전 근거')+btn('pk:tour:1','back','','flip','다음 근거'):''}${btn('pk:list','',t.common?'공용 채팅으로':'목록으로','outline small')}`
     const [a,b]=strip.querySelectorAll('[data-a^="pk:tour"]')
     if(a){a.disabled=!t.i;b.disabled=t.i===t.items.length-1}
   }else if(g)strip.innerHTML=`<span class="grow"><b>점선 메모는 아직 나만 보여요</b><small>끌어서 옮기거나 필요 없는 건 빼세요</small></span>${btn('pk:cancel','','취소','outline small')}${btn('pk:insert','',`보드에 넣기 ${g.length}`,'primary small')}`
@@ -300,8 +303,15 @@ function peekAct(rest){
     }
     case 'then':{const l=lostEls().find(l=>l.seq===i);peekTour([{text:`지우기 전의 ‘${short(l.o[2])}’`,seq:i-1}],0);sel=new Set([l.o[6]]);return markSelected()}
     case 'back':{const l=lostEls().find(l=>l.seq===i);past=i-1;restoreEls([l.o[6]]);toast('보드로 다시 가져왔어요');return peekDraw()}
-    case 'tour':return peekTour(peek.tour.items,peek.tour.i+i)
-    case 'list':if(past>=0)seek(-1);return peekToggle(true)
+    case 'tour':return peekTour(peek.tour.items,peek.tour.i+i,peek.tour.common)
+    case 'enter':go('room',space.rooms[i]);return peekAct('catchup')
+    case 'jump':{ // 안내봇이 인용한 말의 시점으로 회의를 엽니다
+      const r=space.rooms[i], seqs=args[1].split(',').map(Number)
+      go('room',r)
+      return peekTour(seqs.map(seq=>({text:eventText(seqEvent(seq),seq-1),seq})),+args[2],true)
+    }
+    case 'list':if(peek.tour?.common)return go('common')
+      if(past>=0)seek(-1);return peekToggle(true)
     case 'drop':peek.ghosts.splice(i,1);if(!peek.ghosts.length)peek.ghosts=null;paint();return review.sync()
     case 'cancel':peek.ghosts=null;paint();return review.sync()
     case 'insert':return insertGhosts()
@@ -310,8 +320,8 @@ function peekAct(rest){
     case 'save':room.minutes=minutesNow();toast('회의록을 저장했어요. 회의 목록에서도 볼 수 있어요');return peekDraw()
   }
 }
-function peekTour(items,i){
-  Object.assign(peek,{open:false,tour:{items,i}})
+function peekTour(items,i,common){
+  Object.assign(peek,{open:false,tour:{items,i,common}})
   seek(items[i].seq)
   peekDraw()
 }
@@ -365,12 +375,18 @@ function openPolish(form){
 }
 
 /* 공용 채팅의 피크: @피크로 부르면 모두에게 보이는 답을 회의 카드와 함께 남깁니다. */
+const botAsks=['@피크 지난 회의 정리해 줘','@피크 로그인은 어떻게 하기로 했어?']
+// [답, 보여줄 회의, 회의별 근거 순번]
 function botAnswer(s,q){
-  const words=q.replace(/@피크/g,'').split(/[\s?!.,]+/).map(w=>w.replace(/(은|는|이|가|을|를|에서|에|의)$/,'')).filter(w=>w.length>1&&!/^(회의|정리|지난|목록|누가|참여|알려|찾아|보여|이어|해줘|어떤|무슨)/.test(w))
+  const words=q.replace(/@피크/g,'').split(/[\s?!.,]+/).map(w=>w.replace(/(은|는|이|가|을|를|에서|에|의)$/,'')).filter(w=>w.length>1&&!/^(회의|정리|지난|목록|누가|참여|알려|찾아|보여|이어|해줘|어떤|무슨|어떻게|하기로|했|뭐|왜)/.test(w))
   const text=r=>r[0]+(r.brief??'')+r[3].map(m=>m[2]).join(' ')
   const hit=words.length?s.rooms.filter(r=>words.some(w=>text(r).includes(w))):[]
   if(!s.rooms.length)return ['아직 이 워크스페이스에 회의가 없어요.',[]]
-  if(hit.length)return [`관련된 회의 ${hit.length}개를 찾았어요.`,hit]
+  const people=/누가|참여/.test(q), demo=s.rooms.find(r=>r.demo)
+  const canned=!people&&demo&&demoAnswers.find(([re])=>re.test(q))
+  if(canned)return [canned[1],[demo],[canned[2].filter(n=>demo.events[n-1].kind==='채팅')]]
+  const said=r=>people?[]:r.events?.flatMap((e,i)=>e.kind==='채팅'&&words.some(w=>r[3][e.message]?.[2].includes(w))?[i+1]:[]).slice(-3)??[]
+  if(hit.length)return [`관련된 회의 ${hit.length}개를 찾았어요.`,hit,hit.map(said)]
   if(/회의|정리|누가|참여|이어|연관/.test(q))return [`이 워크스페이스의 회의 ${s.rooms.length}개를 정리했어요.`,s.rooms.slice(0,5)]
   return ['회의 기록에서 찾지 못했어요. 이 워크스페이스의 회의에 대해 물어봐 주세요.',[]]
 }
@@ -378,36 +394,36 @@ function botReply(q){
   const s=space, wait=['피크',now(),'회의 기록을 찾아보고 있어요…']
   wait.bot=true;s.messages.push(wait)
   setTimeout(()=>{
-    const [text,rooms]=botAnswer(s,q)
-    wait[2]=text;wait.rooms=[...rooms]
+    const [text,rooms,quotes=[]]=botAnswer(s,q)
+    wait[2]=text;wait.rooms=[...rooms];wait.quotes=quotes
     if(page!=='common'||space!==s)return
     const old=$('#send input'), draft=old.value, focused=document.activeElement===old
     chat();$('#send input').value=draft;if(focused)$('#send input').focus()
     const log=$('.log') // 답이 길어도 첫 줄부터 보이게
     log.scrollTop=log.lastElementChild.offsetTop-log.offsetTop-12
+    review.sync()
   },1100)
 }
 function botCards(m){
-  return (m.rooms??[]).map(r=>{
+  return (m.rooms??[]).map((r,k)=>{
     const i=space.rooms.indexOf(r)
     if(i<0)return '<div class="bot-card"><small>삭제된 회의예요</small></div>'
-    const people=[...new Set(r[3].map(x=>x[0]))], link=r.linked&&space.rooms.find(x=>x[0]===r.linked[0])
+    const quotes=m.quotes[k]??[]
+    const people=[...new Set(r[3].map(x=>x[0]))], link=!quotes.length&&r.linked&&space.rooms.find(x=>x[0]===r.linked[0])
     return `<div class="bot-card">${btn('open:'+i,'',`<b class="grow">${esc(r[0])}</b><small>오늘 ${r[1]}</small>`,'','회의 열기: '+r[0])}
-      <p>${esc(r.brief??'아직 정리할 내용이 없어요.')}</p>${people.length?`<small>참여 ${people.map(esc).join(', ')}</small>`:''}
+      ${quotes.length?quotes.map((n,j)=>{const e=r.events[n-1];return btn(`pk:jump:${i}:${quotes}:${j}`,'',`<time>${e.time}</time><span>${esc(e.who)}: ${esc(r[3][e.message][2])}</span>${icon('back')}`,'source','이 말을 한 시점의 보드 열기')}).join(''):`<p>${esc(r.brief??'아직 정리할 내용이 없어요.')}</p>`}${people.length&&!quotes.length?`<small>참여 ${people.map(esc).join(', ')}</small>`:''}
       ${link?btn('open:'+space.rooms.indexOf(link),'board',`<span class="grow">이어지는 회의 · ${esc(link[0])}<small>${esc(r.linked[1])}</small></span>`,'linked','이어지는 회의 열기'):''}</div>`}).join('')
 }
 
 /* 디자인 검토 메뉴에서 바로 여는 장면 */
 const peekScreens={
   peekHome:'피크 메뉴',catchup:'캐치업 요약',peekTour:'근거 따라가기',peekAsk:'질문과 근거',peekWhy:'요소가 바뀐 이유',peekLost:'버린 아이디어 찾기',
-  peekBoard:'보드에 넣기 전 미리보기',peekNotes:'결정과 이슈',peekMinutes:'30초 회의록',spell:'맞춤법 다듬기',bot:'공용 채팅의 피크',
+  peekBoard:'보드에 넣기 전 미리보기',peekNotes:'결정과 이슈',peekMinutes:'30초 회의록',spell:'맞춤법 다듬기',listMissed:'회의 목록의 못 본 변경',bot:'안내봇: 회의 정리',botSource:'안내봇: 근거로 이동',
   peekEmpty:'새 내용 없음',peekNone:'근거 없는 질문',peekError:'응답 실패'
 }
 function peekShow(key){
-  if(key==='bot'){
-    if(!space.messages.some(m=>m.bot)){post('@피크 지난 회의 정리해 줘')}
-    return
-  }
+  if(key==='listMissed'){samples[0].seen=DEMO_SEEN;return render()}
+  if(/^bot/.test(key)){if(peekScene()!==key)post(botAsks[key==='bot'?0:1]);return}
   peek.base=key==='peekEmpty'?events().length:DEMO_SEEN
   const skip=()=>{ // 기다리지 않고 바로 결과를 보여줍니다
     clearTimeout(peekTimer);peek.reading=false;peekDraw()
@@ -430,7 +446,8 @@ function peekShow(key){
   }
 }
 function peekScene(){
-  if(page==='common')return space.messages.some(m=>m.bot)?'bot':''
+  if(page==='common'){const m=space.messages.findLast(m=>m.bot);return !m?'':m.quotes?.some(q=>q.length)?'botSource':'bot'}
+  if(page==='home'&&space===spaces[0]&&missedIn(samples[0],samples[0].seen??0).length)return 'listMissed'
   if(!room?.demo)return ''
   if($('#send')?.parentElement.querySelector('.polish'))return 'spell'
   if(peek.tour)return 'peekTour'

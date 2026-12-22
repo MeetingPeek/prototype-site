@@ -504,3 +504,7 @@ dialog textarea{flex:1;min-width:0;border:0;outline:0;resize:vertical;font:inher
 .toast.has-action{display:flex;align-items:center;gap:12px;animation-duration:6s}
 @media(prefers-reduced-motion:reduce){.stagger>*{animation:none}}
 @container(max-width:470px){.peek-strip{padding:5px 8px;gap:4px}.peek-strip .grow{overflow:hidden}.peek-strip .grow>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
+/* 회의 목록의 못 본 변경, 안내봇 근거 */
+.missed{background:#eef7ff;border:1px solid #a9d6f7;gap:4px;white-space:nowrap;font-weight:600}.missed:hover{background:#fff0ae;border-color:var(--ink)}
+.bot-card .source{margin-top:6px;padding:8px 10px;font-size:13px;font-weight:500}
+@media(max-width:740px){.item [data-a^="minutes"] svg{display:none}.item .small{padding:4px 7px;font-size:12px}.item{gap:4px}}

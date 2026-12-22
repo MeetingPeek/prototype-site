@@ -11,7 +11,8 @@ const me='이서윤',messages=()=>room?room[3]:space.messages
 // 캔버스 요소마다 고정 번호를 붙여 둡니다 (배열 7번째 칸). 순서가 바뀌거나 지워져도 이력을 찾을 수 있게.
 const idOf=o=>o[6]??=++nextId
 function go(next,r=null){
-  if(room&&$('.work'))room.seen=events().length // 나갈 때 마지막으로 본 위치를 남겨요
+  // 나갈 때 마지막으로 본 위치를 남겨요. 과거 시점만 보고 나가면 다 본 것으로 치지 않아요.
+  if(room&&$('.work')&&past<0)room.seen=events().length
   clearInterval(timer);timer=null;past=-1;tool='mouse';zoom=1;sel.clear();room=r;page=next;dialog.close();peekEnter();render()
 }
 function render(){
@@ -93,7 +94,7 @@ function list(isFriend){
   return `<section class="home"><div class="row"><h2>${isFriend?'친구 목록':esc(space.name)}</h2>${isFriend?btn('addfriend','plus','친구 추가','primary'):btn('invite','users','멤버 초대','outline')+btn('leave','logout','','plain','워크스페이스 나가기')}</div>
   ${isFriend?'':`<div class="tabs">${btn('home','board','회의 목록',page==='home'?'active':'')}${btn('common','chat','공용 채팅',page==='common'?'active':'')}</div>`}
   <div class="split"><div class="content">${isFriend?inbox():''}${search}${isFriend?[...people].sort((a,b)=>isOn(b)-isOn(a)).map(n=>`<div class="item friend-row">${avatar(n,1)}<span class="grow">${esc(n)}</span><small class="state ${isOn(n)?'online':''}">${isOn(n)?'접속 중':lastSeen[n]?lastSeen[n]+' 접속':'오프라인'}</small></div>`).join('')||lonelyFriend():
-  page==='common'?'<div class="conversation"></div>':`<div class="row"><h3>회의 ${space.rooms.length}</h3>${btn('create','plus','새 회의','primary')}</div>${space.rooms.map(([n,t],i)=>`<div class="item">${btn('open:'+i,'board',esc(n),'grow',n)}${space.rooms[i].minutes?btn('minutes:'+i,'note','회의록','outline small'):''}<small>이서윤 · ${t}</small>${btn('rename:'+i,'pen','','','제목 수정')}${btn('delete:'+i,'trash','','','회의 삭제')}</div>`).join('')||vignette('idea','새 회의에서 첫 아이디어를 펼쳐보세요.')}`}</div>
+  page==='common'?'<div class="conversation"></div>':`<div class="row"><h3>회의 ${space.rooms.length}</h3>${btn('create','plus','새 회의','primary')}</div>${space.rooms.map(([n,t],i)=>`<div class="item">${btn('open:'+i,'board',esc(n),'grow',n)}${missedBtn(space.rooms[i],i)}${space.rooms[i].minutes?btn('minutes:'+i,'note','회의록','outline small'):''}<small>이서윤 · ${t}</small>${btn('rename:'+i,'pen','','','제목 수정')}${btn('delete:'+i,'trash','','','회의 삭제')}</div>`).join('')||vignette('idea','새 회의에서 첫 아이디어를 펼쳐보세요.')}`}</div>
   ${isFriend?'':`<aside>${memberList(people)}</aside>`}</div></section>`
 }
 // 받은 요청(친구 요청, 워크스페이스 초대)과 내가 보낸 친구 요청
@@ -193,7 +194,7 @@ function chat(){
   $('.conversation').innerHTML=`<div class="row heading"><h3>${icon('chat')}${room?'회의':'공용'} 채팅</h3><small>${messages().length}</small></div>
   <div class="log">${messages().length?'<div class="date">오늘</div>':vignette('plane','첫 메시지를 보내 보세요.')}
   ${messages().map(([n,t,m],i)=>`<div class="msg ${n===me?'mine':''}${messages()[i].peek||messages()[i].bot?' with':''}">${avatar(n)}<div><b>${esc(n)}</b> <small>${t}</small>${messages()[i].peek?'<small class="with-peek">피크와 함께</small>':''}${room?btn('past:'+i,'',esc(m),'bubble',t+' 보드 보기'):`<div class="bubble">${esc(m)}</div>${botCards(messages()[i])}`}</div></div>`).join('')}</div>
-  ${room?'<small class="hint">메시지를 누르면 당시 보드가 열려요</small>':`<div class="peek-chips">${btn('bot','','@피크 지난 회의 정리해 줘','outline small')}</div>`}
+  ${room?'<small class="hint">메시지를 누르면 당시 보드가 열려요</small>':`<div class="peek-chips">${botAsks.map((q,i)=>btn('bot:'+i,'',q,'outline small')).join('')}</div>`}
   <form id="send"><input aria-label="메시지" placeholder="${room?'메시지 입력...':'메시지 입력, @피크로 물어보기'}" maxlength="400" required>${polishBtn()}<button aria-label="전송" class="primary">${icon('send')}</button></form>`
 }
 function fit(){
@@ -475,7 +476,7 @@ document.onclick=e=>{
     case 'polish':return openPolish(e.target.closest('form'))
     case 'usepolish':$('.polish').apply();return review.sync()
     case 'nopolish':{const f=$('.polish').field;$('.polish').remove();f.focus();return review.sync()}
-    case 'bot':return post('@피크 지난 회의 정리해 줘')
+    case 'bot':return post(botAsks[i])
     case 'minutes':return modal(esc(space.rooms[i][0])+' 회의록',`<div class="minutes">${minutesHtml(space.rooms[i].minutes)}</div>`)
     case 'past':peek.tour=null;return seek(messages()[i].seq)
     case 'prev':return step(-1)
