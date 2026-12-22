@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s), dialog=$('dialog')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const icon=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`
 const btn=(action,k,label='',cls='',tip=label)=>`<button type="button" data-a="${action}" class="${cls}" title="${esc(tip)}" aria-label="${esc(tip)}">${k?icon(k):''}${label}</button>`
-const avatar=(n,dot)=>`<i class="avatar ${n==='이서윤'?'blue':'yellow'}${dot?(isOn(n)?' on':' off'):''}">${esc(n.slice(-2))}</i>`
+const avatar=(n,dot)=>n==='피크'?'<i class="avatar bot"><img src="logo.png" alt=""></i>':`<i class="avatar ${n==='이서윤'?'blue':'yellow'}${dot?(isOn(n)?' on':' off'):''}">${esc(n.slice(-2))}</i>`
 // 접속 중인지: 나는 항상 접속 중
 const isOn=n=>n==='이서윤'||!!presence[n]
 const brand='<strong><img src="logo.png" alt="">MeetingPeek</strong>'
@@ -11,7 +11,8 @@ const me='이서윤',messages=()=>room?room[3]:space.messages
 // 캔버스 요소마다 고정 번호를 붙여 둡니다 (배열 7번째 칸). 순서가 바뀌거나 지워져도 이력을 찾을 수 있게.
 const idOf=o=>o[6]??=++nextId
 function go(next,r=null){
-  clearInterval(timer);timer=null;past=-1;tool='mouse';zoom=1;sel.clear();room=r;page=next;dialog.close();render()
+  if(room&&$('.work'))room.seen=events().length // 나갈 때 마지막으로 본 위치를 남겨요
+  clearInterval(timer);timer=null;past=-1;tool='mouse';zoom=1;sel.clear();room=r;page=next;dialog.close();peekEnter();render()
 }
 function render(){
   renderPage()
@@ -92,7 +93,7 @@ function list(isFriend){
   return `<section class="home"><div class="row"><h2>${isFriend?'친구 목록':esc(space.name)}</h2>${isFriend?btn('addfriend','plus','친구 추가','primary'):btn('invite','users','멤버 초대','outline')+btn('leave','logout','','plain','워크스페이스 나가기')}</div>
   ${isFriend?'':`<div class="tabs">${btn('home','board','회의 목록',page==='home'?'active':'')}${btn('common','chat','공용 채팅',page==='common'?'active':'')}</div>`}
   <div class="split"><div class="content">${isFriend?inbox():''}${search}${isFriend?[...people].sort((a,b)=>isOn(b)-isOn(a)).map(n=>`<div class="item friend-row">${avatar(n,1)}<span class="grow">${esc(n)}</span><small class="state ${isOn(n)?'online':''}">${isOn(n)?'접속 중':lastSeen[n]?lastSeen[n]+' 접속':'오프라인'}</small></div>`).join('')||lonelyFriend():
-  page==='common'?'<div class="conversation"></div>':`<div class="row"><h3>회의 ${space.rooms.length}</h3>${btn('create','plus','새 회의','primary')}</div>${space.rooms.map(([n,t],i)=>`<div class="item">${btn('open:'+i,'board',esc(n),'grow',n)}<small>이서윤 · ${t}</small>${btn('rename:'+i,'pen','','','제목 수정')}${btn('delete:'+i,'trash','','','회의 삭제')}</div>`).join('')||vignette('idea','새 회의에서 첫 아이디어를 펼쳐보세요.')}`}</div>
+  page==='common'?'<div class="conversation"></div>':`<div class="row"><h3>회의 ${space.rooms.length}</h3>${btn('create','plus','새 회의','primary')}</div>${space.rooms.map(([n,t],i)=>`<div class="item">${btn('open:'+i,'board',esc(n),'grow',n)}${space.rooms[i].minutes?btn('minutes:'+i,'note','회의록','outline small'):''}<small>이서윤 · ${t}</small>${btn('rename:'+i,'pen','','','제목 수정')}${btn('delete:'+i,'trash','','','회의 삭제')}</div>`).join('')||vignette('idea','새 회의에서 첫 아이디어를 펼쳐보세요.')}`}</div>
   ${isFriend?'':`<aside>${memberList(people)}</aside>`}</div></section>`
 }
 // 받은 요청(친구 요청, 워크스페이스 초대)과 내가 보낸 친구 요청
@@ -124,10 +125,12 @@ function member(n){
 // 워크스페이스 아이콘 글자: 한글은 한 글자, 영어는 두 글자까지
 const initialsOf=n=>{const t=n.trim();return /^[가-힣ㄱ-ㅎ]/.test(t)?t[0]:t.slice(0,2).toUpperCase()}
 const linkInvite={from:'정다혜',space:'졸업 작품',members:['정다혜','최민준']}
-function toast(text){
+function toast(text,action=''){
   $('.toast')?.remove()
-  document.body.insertAdjacentHTML('beforeend',`<div class="toast" role="status">${esc(text)}</div>`)
-  setTimeout(()=>$('.toast')?.remove(),2600)
+  document.body.insertAdjacentHTML('beforeend',`<div class="toast" role="status">${esc(text)}${action}</div>`)
+  const box=$('.toast')
+  if(action)box.classList.add('has-action')
+  setTimeout(()=>box.remove(),action?6000:2600)
 }
 // 친구 요청 보내기. 데모라서 3초 뒤 상대가 수락한 것처럼 바뀝니다.
 function sendRequest(name){
@@ -149,7 +152,7 @@ function inviteModal(){
 }
 function board(){
   return `<section class="work"><div class="row heading">${btn('home','back',esc(space.name),'crumb','회의 목록으로')}<span>/</span><h2>${esc(room[0])}</h2><div class="grow"></div>${btn('invite','',[...space.members].sort((a,b)=>isOn(b)-isOn(a)).slice(0,3).map(n=>avatar(n,1)).join('')+icon('plus'),'members','멤버 초대')}</div>
-  <div class="dots canvas">${keysHelp()}<div class="tools"></div><div id="paper"></div><div class="timeline"></div>${assistantPanel()}</div></section><aside class="conversation"></aside>`
+  <div class="dots canvas">${keysHelp()}<div class="tools"></div><div id="paper"></div><div class="timeline"></div>${peekPanel()}</div></section><aside class="conversation"></aside>`
 }
 // Separate moving parts, drawn to match the supplied MeetingPeek logo.
 function mascotArt(){
@@ -186,52 +189,12 @@ function mascotArt(){
     </g>
   </svg>`
 }
-function assistantPanel(){
-  const summary=['로그인은 구글 계정으로 해요.','첫 화면은 친구 목록으로 정했어요.','왼쪽에서 워크스페이스로 들어가요.','첫 화면에 친구 추가 버튼을 넣기로 했어요.']
-  return `<div class="helper">
-    <button type="button" class="mascot" data-a="ai" aria-controls="catchup" aria-expanded="false" aria-label="AI 캐치업">
-      ${mascotArt()}<span>AI 캐치업</span>
-    </button>
-    <section hidden id="catchup" aria-label="AI 캐치업 요약">
-      <div class="row">${icon('spark')}<b class="grow">AI 캐치업</b><small>예시</small>${btn('dismiss','close','','','요약 닫기')}</div>
-      <div class="waiting" role="status">회의 기록을 읽고 있어요…</div>
-    <div class="summary">${room.demo?`<h3>놓친 논의, 정리해 왔어요!</h3>
-      <small>항목을 누르면 그때의 대화와 보드로 이동해요.</small>
-      ${summary.map((m,i)=>btn('past:'+i,'','<time>'+messages()[i][1]+'</time><span>'+m+'</span>'+icon('back'),'source',m+' 근거 보기')).join('')}`:
-      '<p>이 회의에는 아직 요약이 없어요. ‘첫 진입 플로우 설계’ 회의에서 캐치업 예시를 볼 수 있어요.</p>'}</div>
-    </section>
-  </div>`
-}
-function toggleAssistant(open){
-  const panel=$('#catchup')
-  if(!panel||panel.hidden===!open)return
-  clearTimeout(summaryDelay)
-  panel.hidden=!open
-  panel.classList.toggle('reading',open&&!!room.demo)
-  if(open&&room.demo)summaryDelay=setTimeout(()=>{
-    if(!panel.isConnected||panel.hidden)return
-    panel.classList.remove('reading')
-    pose()
-  },1000)
-  review.sync()
-  $('.mascot').setAttribute('aria-expanded',String(open))
-  if(open&&timer)seek(past)
-  pose()
-}
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&$('#catchup:not([hidden])')){
-    toggleAssistant(false);$('.mascot').focus()
-  }
-})
-document.addEventListener('pointerdown',e=>{
-  if(!e.target.closest('.helper,#review,.review-launch'))toggleAssistant(false)
-})
 function chat(){
   $('.conversation').innerHTML=`<div class="row heading"><h3>${icon('chat')}${room?'회의':'공용'} 채팅</h3><small>${messages().length}</small></div>
   <div class="log">${messages().length?'<div class="date">오늘</div>':vignette('plane','첫 메시지를 보내 보세요.')}
-  ${messages().map(([n,t,m],i)=>`<div class="msg ${n===me?'mine':''}">${avatar(n)}<div><b>${esc(n)}</b> <small>${t}</small>${room?btn('past:'+i,'',esc(m),'bubble',t+' 보드 보기'):`<div class="bubble">${esc(m)}</div>`}</div></div>`).join('')}</div>
-  ${room?'<small class="hint">메시지를 누르면 당시 보드가 열려요</small>':''}
-  <form id="send"><input aria-label="메시지" placeholder="메시지 입력..." maxlength="400" required><button aria-label="전송" class="primary">${icon('send')}</button></form>`
+  ${messages().map(([n,t,m],i)=>`<div class="msg ${n===me?'mine':''}${messages()[i].peek||messages()[i].bot?' with':''}">${avatar(n)}<div><b>${esc(n)}</b> <small>${t}</small>${messages()[i].peek?'<small class="with-peek">피크와 함께</small>':''}${room?btn('past:'+i,'',esc(m),'bubble',t+' 보드 보기'):`<div class="bubble">${esc(m)}</div>${botCards(messages()[i])}`}</div></div>`).join('')}</div>
+  ${room?'<small class="hint">메시지를 누르면 당시 보드가 열려요</small>':`<div class="peek-chips">${btn('bot','','@피크 지난 회의 정리해 줘','outline small')}</div>`}
+  <form id="send"><input aria-label="메시지" placeholder="${room?'메시지 입력...':'메시지 입력, @피크로 물어보기'}" maxlength="400" required>${polishBtn()}<button aria-label="전송" class="primary">${icon('send')}</button></form>`
 }
 function fit(){
   if(!room)return
@@ -241,21 +204,22 @@ function fit(){
 window.onresize=fit
 function paint(){
   const history=past>=0, event=events()[past-1]
-  const data=history?(event?.board??[]):room[2], count=data.length
+  const data=history?(event?.board??[]):room[2], count=data.length, icons=data.filter(o=>o[1])
   $('.tools').innerHTML=history?`<b>${event?.time??'시작'} · 읽기 전용</b>${btn('live','','현재로 돌아가기','primary')}`:
   ['mouse','note','text','pen','trash'].map((k,i)=>btn(k,k==='trash'?'eraser':k,'',k===tool?'active':'',['선택 · 더블클릭으로 수정','메모 추가','텍스트 추가','펜','지우개 (메모, 텍스트, 펜 획 전체 삭제)'][i])).join('')
   const paper=$('#paper')
   paper.className=history?'locked':tool
-  paper.innerHTML=(room.demo&&data.slice(0,3).every((v,i)=>v[1]===['key','users','board'][i]&&v[3]===[149,420,691][i])?`<svg class="lines" viewBox="0 0 840 520" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  paper.innerHTML=(room.demo&&icons.length&&icons.every((v,i)=>v[1]===['key','users','board'][i]&&v[3]===[149,420,691][i])?`<svg class="lines" viewBox="0 0 840 520" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
   <path d="M51 94l-18-13m34 2-8-24m26 22 6-19"/>
-  ${count>1?'<path d="M247 189q29-26 72-14m-16-17 17 17-21 10"/>':''}
-  ${count>2?'<path d="M519 180q38-15 72 11l-11-23m11 23-25 3M771 106l8-18m5 30 21-10"/>':''}
-  ${count>3?'<path stroke-dasharray="7 10" d="M590 408Q699 410 688 312"/><path d="M675 335l13-23 16 21"/><path fill="#ffdb57" d="M292 332l10 19 23 3-16 16 4 21-21-10-20 10 4-22-16-16 23-2z"/>':''}</svg>`:'')+
+  ${icons.length>1?'<path d="M247 189q29-26 72-14m-16-17 17 17-21 10"/>':''}
+  ${icons.length>2?'<path d="M519 180q38-15 72 11l-11-23m11 23-25 3M771 106l8-18m5 30 21-10"/>':''}
+  ${icons.length>2&&data.some(o=>o[3]===443&&o[4]===393)?'<path stroke-dasharray="7 10" d="M590 408Q699 410 688 312"/><path d="M675 335l13-23 16 21"/><path fill="#ffdb57" d="M292 332l10 19 23 3-16 16 4 21-21-10-20 10 4-22-16-16 23-2z"/>':''}</svg>`:'')+
   data.slice(0,count).map((o,i)=>{
     const [color,k,label,x,y,angle]=o, id=history?o[6]:idOf(o), focus=history&&id!==undefined&&id===event?.el?' focus':''
     return color==='line'?`<svg class="lines"><path data-id="${i}" data-el="${id}" class="${focus}" d="${label}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`:
-    `<div data-id="${i}" data-el="${id}" class="card ${color}${focus}" style="left:${x}px;top:${y}px;rotate:${angle}deg">${k?icon(k):''}${esc(label)}</div>`}).join('')
+    `<div data-id="${i}" data-el="${id}" class="card ${color}${o[8]?' peek':''}${focus}" style="left:${x}px;top:${y}px;rotate:${angle}deg">${k?icon(k):''}${o[8]?peekLabel(label)+'<small class="with-peek">피크와 함께</small>':esc(label)}</div>`}).join('')
   if(!count)paper.innerHTML=history?'':'<p class="empty">메모나 펜으로 회의를 시작해 보세요.</p>'
+  paper.insertAdjacentHTML('beforeend',ghostHtml())
   $('.el-pop')?.remove()
   markSelected()
   const total=events().length, pos=history?past:total
@@ -281,6 +245,7 @@ function paint(){
     b.classList.toggle('focus',event?.message===i)
     b.closest('.msg').hidden=history&&messages()[i].seq>past
   })
+  peekBar()
 }
 const events=()=>room.events??=[]
 // 넘기는 단위 데모 (12/17 회의 비교용). 저장은 이벤트 단위 그대로, 화면에서 묶는 방식만 바꿔 봅니다.
@@ -314,13 +279,16 @@ function record(r,kind,time,board,message,el,who,detail){
 }
 samples[0].demo=true
 for(const r of samples){
-  let count=0
-  r[2].forEach(idOf)
-  r[3].forEach(([who,time,,cards],i)=>{
-    while(count<cards){const o=r[2][count++];record(r,'메모 추가',time,r[2].slice(0,count),undefined,o[6],who)}
-    record(r,'채팅',time,r[2].slice(0,count),i,undefined,who)
+  const all=r[2].splice(0) // 보드에 하나씩 올리면서 기록을 만듭니다
+  r[3].forEach(([who,time,,todo],i)=>{
+    const [kind,...els]=todo??[]
+    if(kind==='add')for(const n of els){const o=Array.isArray(n)?n:all[n];r[2].push(o);record(r,'메모 추가',time,r[2],undefined,idOf(o),who)}
+    if(kind==='remove'){const o=r[2].pop();record(r,'삭제',time,r[2],undefined,o[6],who)}
+    record(r,'채팅',time,r[2],i,undefined,who)
   })
 }
+samples[0].demoEnd=samples[0].events.length
+samples[0].seen=6 // 이서윤은 14:22까지 보고 자리를 비웠어요 (peek.js DEMO_SEEN)
 // 캔버스 왼쪽 위의 작은 단축키 도움말. 마우스를 올리거나 포커스하면 그 자리에서 오른쪽 아래로 펼쳐집니다.
 const keysHelp=()=>`<div class="keys"><button aria-label="단축키 도움말" aria-describedby="keys-list">?</button><dl id="keys-list" role="tooltip">${[
   ['클릭','선택'],['Ctrl / Shift + 클릭','여러 개 선택'],['Shift + 드래그','범위 선택'],['Ctrl + A','전체 선택'],
@@ -390,6 +358,7 @@ function seek(i,playing=false){
   if(!playing||i===events().length){clearInterval(timer);timer=null}
   const move=i-(past<0?events().length:past)
   past=i;sel.clear()
+  if(i<0)peek.tour=null
   pose(move)
   paint();$('.log').scrollTop=99999
 }
@@ -397,11 +366,13 @@ document.oninput=e=>{if(e.target.type==='range')seek(+e.target.value)}
 function modal(title,html,submit){
   dialog.innerHTML=`<div class="row"><h3>${title}</h3>${btn('close','close','','','닫기')}</div>${html}`
   dialog.showModal()
-  if(submit)dialog.querySelector('form').onsubmit=e=>{e.preventDefault();let v=dialog.querySelector('input')?.value.trim();if(v==='')return;dialog.close();submit(v)}
+  if(submit)dialog.querySelector('form').onsubmit=e=>{e.preventDefault();let v=dialog.querySelector('input,textarea')?.value.trim();if(v==='')return;dialog.close();submit(v)}
 }
 function ask(title,fn,val=''){
-  modal(title,`<form><input aria-label="${title}" required maxlength="38" value="${esc(val)}"><button class="primary">확인</button></form>`,fn)
-  dialog.querySelector('input').select()
+  // 여러 줄 메모는 줄바꿈이 사라지지 않게 여러 줄 입력칸으로
+  const long=val.includes('\n')
+  modal(title,`<form>${long?`<textarea aria-label="${title}" required rows="5" maxlength="400">${esc(val)}</textarea>`:`<input aria-label="${title}" required maxlength="38" value="${esc(val)}">`}${polishBtn()}<button class="primary">확인</button></form>`,fn)
+  dialog.querySelector('input,textarea').select()
 }
 const now=()=>new Date().toTimeString().slice(0,5)
 function save(kind,obj,detail){
@@ -427,6 +398,16 @@ function checkAccount(form){
   }
   go('friends')
 }
+// 채팅 보내기. 피크가 정리한 글이면 표시를 남깁니다. 공용 채팅에서 @피크를 부르면 피크가 답해요.
+function post(text,withPeek){
+  const time=now(), m=[me,time,text]
+  if(withPeek)m.peek=true
+  if(!messages().length)launchPlane()
+  messages().push(m)
+  if(room){room[1]=time;record(room,'채팅',time,room[2],messages().length-1,undefined,me)}
+  else if(text.includes('@피크'))botReply(text)
+  chat();if(room)seek(-1);$('.log').scrollTop=99999
+}
 document.addEventListener('submit',e=>{
   if(e.target.id==='login'||e.target.id==='signup'){e.preventDefault();return checkAccount(e.target)}
   if(e.target.id==='find-friend'){
@@ -439,17 +420,13 @@ document.addEventListener('submit',e=>{
   if(e.target.id!=='send')return
   e.preventDefault();const m=e.target.querySelector('input').value.trim()
   if(!m)return
-  const time=now()
-  if(!messages().length)launchPlane()
-  messages().push([me,time,m])
-  if(room){room[1]=time;record(room,'채팅',time,room[2],messages().length-1,undefined,me)}
-  chat();if(room)seek(-1);$('.log').scrollTop=99999;$('#send input').focus()
+  post(m);$('#send input').focus()
 })
 document.onclick=e=>{
   const a=e.target.closest('[data-a]')?.dataset.a
   if(!a)return
   const [key,id]=a.split(':'),i=+id
-  if(key!=='copylink')dialog.close()
+  if(!['copylink','polish','usepolish','nopolish'].includes(key))dialog.close()
   switch(key){
     case 'profile':return modal('이서윤',btn('login','logout','로그아웃','outline'))
     case 'close':return
@@ -494,9 +471,13 @@ document.onclick=e=>{
     case 'create':return ask('새 회의 제목',n=>{space.rooms.unshift([n,now(),[],[]]);go('room',space.rooms[0])})
     case 'rename':return ask('회의 제목 수정',n=>{space.rooms[i][0]=n;space.rooms[i][1]=now();render()},space.rooms[i][0])
     case 'delete':return modal('이 회의를 삭제할까요?',`<p>${esc(space.rooms[i][0])}의 보드와 채팅도 삭제됩니다.</p><form><button class="primary">삭제</button></form>`,()=>{space.rooms.splice(i,1);render()})
-    case 'ai':return toggleAssistant($('#catchup').hidden)
-    case 'dismiss':toggleAssistant(false);return $('.mascot').focus()
-    case 'past':toggleAssistant(false);return seek(messages()[i].seq)
+    case 'pk':return peekAct(a.slice(3))
+    case 'polish':return openPolish(e.target.closest('form'))
+    case 'usepolish':$('.polish').apply();return review.sync()
+    case 'nopolish':{const f=$('.polish').field;$('.polish').remove();f.focus();return review.sync()}
+    case 'bot':return post('@피크 지난 회의 정리해 줘')
+    case 'minutes':return modal(esc(space.rooms[i][0])+' 회의록',`<div class="minutes">${minutesHtml(space.rooms[i].minutes)}</div>`)
+    case 'past':peek.tour=null;return seek(messages()[i].seq)
     case 'prev':return step(-1)
     case 'next':return step(1)
     case 'unit':unit=id;return paint()
@@ -513,11 +494,12 @@ document.onclick=e=>{
     }
     case 'eldelete':return removeEls(id.split(',').map(Number))
     case 'restore':return restoreEls(id.split(',').map(Number))
+    case 'why':$('.el-pop')?.remove();return peekWhy(i)
     case 'elseek':return seek(i)
   }
 }
 document.ondblclick=e=>{
-  const el=e.target.closest('.card')
+  const el=e.target.closest('.card:not(.ghost)')
   if(!el||past>=0||tool!=='mouse'||e.target.closest('button'))return
   const obj=room[2][el.dataset.id], old=obj[2]
   ask('내용 수정',v=>{if(old===v)return;obj[2]=v;save('내용 수정',obj,`"${short(old)}" → "${short(v)}"`)},old)
@@ -530,7 +512,7 @@ document.addEventListener('contextmenu',e=>{
   if(!sel.has(+el.dataset.el)){sel=new Set([+el.dataset.el]);markSelected()}
   const ids=[...sel].join(','), n=sel.size>1?sel.size+'개 ':''
   popup(past>=0?btn('restore:'+ids,'undo',n+'현재로 가져오기'):
-    (n?'':btn('elhist:'+ids,'clock','변경 이력 보기'))+btn('eldelete:'+ids,'trash',n+'삭제','danger'),{left:e.clientX,bottom:e.clientY-6})
+    (n?'':btn('elhist:'+ids,'clock','변경 이력 보기')+btn('why:'+ids,'spark','왜 이렇게 됐어?'))+btn('eldelete:'+ids,'trash',n+'삭제','danger'),{left:e.clientX,bottom:e.clientY-6})
 })
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.el-pop'))$('.el-pop')?.remove()})
 // 캔버스 단축키: Esc 선택 해제, Delete 선택 삭제, Ctrl+A 전체 선택
@@ -543,7 +525,7 @@ document.addEventListener('keydown',e=>{
 document.onpointerdown=e=>{
   if(e.target.matches('.scrubber input'))startScrub(e)
   const p=e.target.closest('#paper')
-  if(!p||e.button||e.target.closest('button'))return
+  if(!p||e.button||e.target.closest('button,.ghost'))return
   const el=e.target.closest('[data-el]'),r=p.getBoundingClientRect(),s=r.width/840
   const xy=a=>[(a.clientX-r.left)/s,(a.clientY-r.top)/s]
   if(past<0&&tool==='trash'&&el)return removeEl(+el.dataset.el)

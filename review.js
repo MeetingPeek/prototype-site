@@ -10,7 +10,7 @@ const review = (() => {
   for(const [k,def] of Object.entries(ranges)) defaults[k]=def[3]
   const demoRooms = [...samples], regularFriends=friends, emptyFriends=[]
   const screens = {
-    room:'회의 보드',catchup:'AI 캐치업',home:'워크스페이스',common:'공용 채팅',
+    room:'회의 보드',home:'워크스페이스',common:'공용 채팅',
     friends:'친구 목록',join:'초대 링크로 참여',login:'로그인',loginError:'로그인 실패',signup:'가입 정보 입력',noFriends:'친구 없음',noRooms:'회의 없음',
     blank:'빈 회의',replay:'회의 복기 UX',noSpaces:'워크스페이스 없음',
     search:'검색 결과 없음',offline:'연결 끊김',lost:'404 페이지',history:'과거 시점'
@@ -23,7 +23,7 @@ const review = (() => {
     <div class="row"><h3 class="grow">디자인 검토</h3><kbd>Shift + D</kbd>
       <button id="review-close" aria-label="검토 닫기">${icon('close')}</button></div>
     <label class="screen-label">화면과 상태
-      <select id="review-screen">${Object.entries(screens).map(([key,title])=>`<option value="${key}">${title}</option>`).join('')}</select>
+      <select id="review-screen">${[['화면',screens],['피크 (AI)',peekScreens]].map(([name,list])=>`<optgroup label="${name}">${Object.entries(list).map(([key,title])=>`<option value="${key}">${title}</option>`).join('')}</optgroup>`).join('')}</select>
     </label>
     <div class="palette">${Object.entries(colors).map(([k,title])=>`<label><input type="color" name="${k}" aria-label="${title}">${title}</label>`).join('')}</div>
     ${Object.entries(ranges).map(([k,[title,min,max]])=>`<label class="tuning">${title}<input type="range" name="${k}" min="${min}" max="${max}" aria-label="${title}"><output></output></label>`).join('')}
@@ -56,19 +56,22 @@ const review = (() => {
     if($(".canvas"))fit()
   }
   function show(key){
-    if(!Object.hasOwn(screens,key))key='room'
+    const ai=Object.hasOwn(peekScreens,key)
+    if(!ai&&!Object.hasOwn(screens,key))key='room'
     if(key==='noFriends')emptyFriends.length=0
     friends=key==='noFriends'?emptyFriends:regularFriends
     space=spaces[key==='noRooms'?1:0]
-    const target={loginError:'login',search:'friends',history:'room',noFriends:'friends',noRooms:'home',catchup:'room',blank:'room',replay:'room'}[key]||key
+    const target={loginError:'login',search:'friends',history:'room',noFriends:'friends',noRooms:'home',blank:'room',replay:'room'}[key]||(key==='bot'?'common':ai?'room':key)
     go(target,target==='room'?demoRooms[key==='blank'?2:key==='replay'?1:0]:null)
     if(key==='search'){$('#friend-search').value='윤하';searchFriends('윤하')}
     if(key==='loginError'){$('#login [name=userid]').value='seoyun';formError($('#login'),'아이디 또는 비밀번호가 맞지 않아요.',['userid','password'])}
-    if(key==='history')seek(4)
-    if(key==='catchup')toggleAssistant(true)
+    if(key==='history')seek(8)
+    if(ai||key==='room')peekShow(key)
     sync()
   }
   function current(){
+    const ai=peekScene()
+    if(ai)return ai
     if($('.search-result .vignette'))return 'search'
     if(page==='friends')return friends===emptyFriends&&!friends.length?'noFriends':'friends'
     if(page==='home'&&space===spaces[1])return 'noRooms'
@@ -76,7 +79,7 @@ const review = (() => {
     if(!room)return page
     if(room===demoRooms[2])return 'blank'
     if(room===demoRooms[1])return 'replay'
-    return room.demo&&$('#catchup')?.hidden===false?'catchup':past>=0?'history':'room'
+    return past>=0?'history':'room'
   }
   function sync(){
     select.value=current()
@@ -112,7 +115,7 @@ const review = (() => {
   $('#review-copy').onclick=async()=>{
     const params=new URLSearchParams({view:current()})
     for(const f of fields)if(String(defaults[f.name])!==f.value)params.set(f.name,f.value)
-    if(room?.demo&&past>=0&&past<=9)params.set('event',past)
+    if(room?.demo&&past>=0&&past<=room.demoEnd)params.set('event',past)
     const link='https://meetingpeek.github.io/prototype-site/#'+params.toString()
     urlBox.value=link
     urlBox.hidden=false
@@ -135,7 +138,7 @@ const review = (() => {
     const params=new URLSearchParams(location.hash.slice(1))
     restore(params)
     show(params.get('view'))
-    if(room?.demo&&/^[0-9]$/.test(params.get('event')))seek(+params.get('event'))
+    if(room?.demo&&/^\d{1,2}$/.test(params.get('event'))&&+params.get('event')<=room.demoEnd)seek(+params.get('event'))
   }
   window.addEventListener('hashchange',load)
   return {load,mount,sync}
