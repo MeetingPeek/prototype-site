@@ -7,4 +7,5 @@
 
 ## 참고
 
+- [피크(AI) 기능 작업 안내](docs/ai-features.md): 기능별로 front, back, ai에서 손댈 곳과 진행 상태
 - [화면 흐름 스케치 (FigJam)](https://www.figma.com/board/Mn0J5EGSdWfQ7EYdXZP4m0/Untitled): 프로토타입의 출발점이 된 초안
