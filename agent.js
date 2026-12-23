@@ -7,12 +7,12 @@ const agent={service:'',mode:'api',inv:null} // 지금 부르고 있는 에이�
 let agentTimer,agentIds=0
 
 const agentName=a=>`${a.owner}의 ${a.service}`
-// 아는 서비스는 공식 로고, 처음 보는 서비스는 보드의 메모처럼 모서리가 접힌 포스트잇. 색은 이름마다 정해져 있어요.
-const agentLogos={'뮤즈':['logos/muse.svg',22],'피클':['logos/pickle.png',32],'클로드':['logos/claude.svg',20]} // [파일, 크기]
+// 아는 서비스는 앱스토어의 앱 아이콘, 처음 보는 서비스는 보드의 메모처럼 모서리가 접힌 포스트잇. 색은 이름마다 정해져 있어요.
+const agentLogos={'뮤즈':'logos/muse.png','피클':'logos/pickle.png','클로드':'logos/claude.png'}
 const noteColors=['mint','pink','sun','sky']
 function agentAvatar(service,title=''){
-  const [src,size]=agentLogos[service]??[], tip=title?` title="${esc(title)}"`:''
-  if(src)return `<i class="avatar agent"${tip} aria-hidden="true"><img src="${src}" width="${size}" height="${size}" alt=""></i>`
+  const src=agentLogos[service], tip=title?` title="${esc(title)}"`:''
+  if(src)return `<i class="avatar agent"${tip} aria-hidden="true"><img src="${src}" alt=""></i>`
   const color=noteColors[[...service].reduce((n,c)=>n+c.codePointAt(0),0)%noteColors.length]
   return `<i class="avatar agent note"${tip} aria-hidden="true"><svg viewBox="0 0 32 32" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
     <path fill="${service?`var(--${color})`:'white'}"${service?'':' stroke-dasharray="3 3"'} d="M6 2H26Q30 2 30 6V20L20 30H6Q2 30 2 26V6Q2 2 6 2Z"/>
