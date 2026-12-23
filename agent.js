@@ -1,22 +1,22 @@
 // 내 AI 에이전트 부르기: 멤버 초대 안의 한 줄에서 시작해 한 화면에 한 가지씩만 묻습니다.
 // 고르기 → 부탁할 일 → 초대장 복사 → 기다리기. 연결 방식은 서비스에 맞춰 정하고 사용자에게 묻지 않아요.
 // 에이전트는 회의마다 따로 부르고(room.agents), 언제나 "주인의 서비스" 이름과 네모난 아바타로 보입니다.
-const agentServices=[['뮤즈','api'],['피클','browser'],['클로드','api']] // [서비스, 기본 연결 방식]
+const agentServices=[['뮤즈','api'],['피클','browser'],['닷츠','api'],['클로드','api']] // [서비스, 기본 연결 방식]
 const agentSite='https://meetingpeek.example.com'
 const agent={service:'',mode:'api',inv:null} // 지금 부르고 있는 에이전트
 let agentTimer,agentIds=0
 
 const agentName=a=>`${a.owner}의 ${a.service}`
-// 아는 서비스는 앱스토어의 앱 아이콘, 처음 보는 서비스는 보드의 메모처럼 모서리가 접힌 포스트잇. 색은 이름마다 정해져 있어요.
-const agentLogos={'뮤즈':'logos/muse.png','피클':'logos/pickle.png','클로드':'logos/claude.png'}
-const noteColors=['mint','pink','sun','sky']
+// 아는 서비스는 앱스토어의 앱 아이콘, 처음 보는 서비스는 빼꼼 내다보는 친구. 색은 이름마다 정해져 있어요.
+// 파랑은 피크, 초록은 피클과 헷갈려서 쓰지 않습니다. 닷츠는 ChatGPT 안에서 쓰는 에이전트라 ChatGPT 아이콘이에요.
+const agentLogos={'뮤즈':'logos/muse.png','피클':'logos/pickle.png','닷츠':'logos/dots.png','클로드':'logos/claude.png'}
+const buddyColors=[['#ffe1e6','#ff8a9f'],['#fff0bd','#ffbf2e'],['#e8e1ff','#a48bf5'],['#ffe5d3','#ff9a5c']] // [배경, 몸]
 function agentAvatar(service,title=''){
   const src=agentLogos[service], tip=title?` title="${esc(title)}"`:''
-  if(src)return `<i class="avatar agent"${tip} aria-hidden="true"><img src="${src}" alt=""></i>`
-  const color=noteColors[[...service].reduce((n,c)=>n+c.codePointAt(0),0)%noteColors.length]
-  return `<i class="avatar agent note"${tip} aria-hidden="true"><svg viewBox="0 0 32 32" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
-    <path fill="${service?`var(--${color})`:'white'}"${service?'':' stroke-dasharray="3 3"'} d="M6 2H26Q30 2 30 6V20L20 30H6Q2 30 2 26V6Q2 2 6 2Z"/>
-    ${service?`<path fill="white" d="M30 20H23Q20 20 20 23V30Z"/><text x="13.5" y="18" text-anchor="middle">${esc([...service][0].toUpperCase())}</text>`:'<path d="M16 11v10M11 16h10"/>'}</svg></i>`
+  const [back,body]=buddyColors[[...service].reduce((n,c)=>n+c.codePointAt(0),0)%buddyColors.length]
+  const art=src?`<img src="${src}" alt="">`:service?`<svg viewBox="0 0 32 32" style="background:${back}"><circle cx="16" cy="25" r="13" fill="${body}"/>
+    <g fill="white"><circle cx="11.5" cy="20" r="3.8"/><circle cx="20.5" cy="20" r="3.8"/></g><g fill="var(--ink)"><circle cx="12.5" cy="19.2" r="2"/><circle cx="21.5" cy="19.2" r="2"/></g></svg>`:icon('plus')
+  return `<i class="avatar agent${service?'':' blank'}"${tip} aria-hidden="true">${art}</i>`
 }
 const agentsIn=r=>r.agents??=[]
 const joinedAgents=r=>agentsIn(r).filter(a=>a.joined)
@@ -202,7 +202,7 @@ function agentSeed(key){
   if(!['agentChat','agentList','agentRemove','agentView'].includes(key))return
   r.agents=[{id:++agentIds,owner:me,service:'뮤즈',mode:'api',role:'',joined:'14:33'},
     {id:++agentIds,owner:'박지호',service:'피클',mode:'browser',role:'초대 링크 만료 시간의 대안을 정리해 줘.',joined:'14:33'},
-    {id:++agentIds,owner:'최민준',service:'닷츠',mode:'api',role:'',joined:'14:33'}]
+    {id:++agentIds,owner:'최민준',service:'모아봇',mode:'api',role:'',joined:'14:33'}]
   if(r[3].at(-1).agent)return
   const m=[agentName(r.agents[0]),'14:33','초대 링크는 24시간 뒤에 닫고, 닫힌 링크를 열면 다시 요청하게 하면 어떨까요?']
   m.agent='뮤즈';m.sample=true
