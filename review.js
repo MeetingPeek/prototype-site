@@ -23,7 +23,7 @@ const review = (() => {
     <div class="row"><h3 class="grow">디자인 검토</h3><kbd>Shift + D</kbd>
       <button id="review-close" aria-label="검토 닫기">${icon('close')}</button></div>
     <label class="screen-label">화면과 상태
-      <select id="review-screen">${[['화면',screens],['피크 (AI)',peekScreens],['AI 에이전트 초대',agentScreens]].map(([name,list])=>`<optgroup label="${name}">${Object.entries(list).map(([key,title])=>`<option value="${key}">${title}</option>`).join('')}</optgroup>`).join('')}</select>
+      <select id="review-screen">${[['화면',screens],['피크 (AI)',peekScreens],['AI 에이전트',agentScreens]].map(([name,list])=>`<optgroup label="${name}">${Object.entries(list).map(([key,title])=>`<option value="${key}">${title}</option>`).join('')}</optgroup>`).join('')}</select>
     </label>
     <div class="palette">${Object.entries(colors).map(([k,title])=>`<label><input type="color" name="${k}" aria-label="${title}">${title}</label>`).join('')}</div>
     ${Object.entries(ranges).map(([k,[title,min,max]])=>`<label class="tuning">${title}<input type="range" name="${k}" min="${min}" max="${max}" aria-label="${title}"><output></output></label>`).join('')}
@@ -61,13 +61,14 @@ const review = (() => {
     if(key==='noFriends')emptyFriends.length=0
     friends=key==='noFriends'?emptyFriends:regularFriends
     space=spaces[key==='noRooms'?1:0]
-    const target={loginError:'login',search:'friends',history:'room',noFriends:'friends',noRooms:'home',blank:'room',replay:'room',agentList:'room',agentInvite:'room',agentRole:'room',agentDone:'room',agentChat:'room'}[key]||(/^bot/.test(key)?'common':key==='listMissed'?'home':ai?'room':key)
+    const target={loginError:'login',search:'friends',history:'room',noFriends:'friends',noRooms:'home',blank:'room',replay:'room'}[key]||(ag?agentPages.includes(key)?key:'room':/^bot/.test(key)?'common':key==='listMissed'?'home':ai?'room':key)
+    agentSeed(key)
     go(target,target==='room'?demoRooms[key==='blank'?2:key==='replay'?1:0]:null)
     if(key==='search'){$('#friend-search').value='윤하';searchFriends('윤하')}
     if(key==='loginError'){$('#login [name=userid]').value='seoyun';formError($('#login'),'아이디 또는 비밀번호가 맞지 않아요.',['userid','password'])}
     if(key==='history')seek(8)
     if(ai||key==='room')peekShow(key)
-    if(ag)agentShow(key); else agentState.chatScene=false
+    if(ag)agentShow(key)
     sync()
   }
   function current(){

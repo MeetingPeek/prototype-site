@@ -1,318 +1,229 @@
-// 개인 AI 에이전트 초대 및 참여 프로토타입 (단계형 모달 + 최소 정보)
-const agentServices=['뮤즈','피클','클로드','직접 입력']
-const agentModes={api:'API (뮤즈 등)',browser:'웹 링크 (피클 등)'}
-const agentPerms={chat:'채팅 참여',read:'읽기 전용'}
+// 내 AI 에이전트 부르기: 멤버 초대 안의 한 줄에서 시작해 한 화면에 한 가지씩만 묻습니다.
+// 고르기 → 부탁할 일 → 초대장 복사 → 기다리기. 연결 방식은 서비스에 맞춰 정하고 사용자에게 묻지 않아요.
+// 에이전트는 회의마다 따로 부르고(room.agents), 언제나 "주인의 서비스" 이름과 네모난 아바타로 보입니다.
+const agentServices=[['뮤즈','api'],['피클','browser'],['클로드','api']] // [서비스, 기본 연결 방식]
+const agentSite='https://meetingpeek.example.com'
+const agent={service:'',mode:'api',inv:null} // 지금 부르고 있는 에이전트
+let agentTimer,agentIds=0
 
-const agentState={
-  step:'list', // 'list' | 'setup' | 'role' | 'done'
-  service:'뮤즈',
-  customService:'',
-  mode:'api',
-  perm:'chat',
-  role:'',
-  issued:null,
-  blockedReason:'logged_in',
-  activeToken:'mpa_demo_pickle_3e7b1d',
-  chatScene:false,
-  invites:[
-    {
-      id:1,owner:'이서윤',service:'뮤즈',mode:'api',perm:'chat',status:'CONNECTED',
-      role:'누락된 예외와 일정 리스크만 짧게 제안해 줘.',
-      connectedAt:'14:33',token:'mpa_demo_muse_9f2a8c'
-    },
-    {
-      id:2,owner:'박지호',service:'피클',mode:'browser',perm:'chat',status:'PENDING',
-      role:'초대 링크 만료 정책 대안을 정리해 줘.',
-      connectedAt:'',token:'mpa_demo_pickle_3e7b1d'
-    }
-  ]
+const agentName=a=>`${a.owner}의 ${a.service}`
+// 아는 서비스는 공식 로고, 처음 보는 서비스는 보드의 메모처럼 모서리가 접힌 포스트잇. 색은 이름마다 정해져 있어요.
+const agentLogos={'뮤즈':['logos/muse.svg',22],'피클':['logos/pickle.png',32],'클로드':['logos/claude.svg',20]} // [파일, 크기]
+const noteColors=['mint','pink','sun','sky']
+function agentAvatar(service,title=''){
+  const [src,size]=agentLogos[service]??[], tip=title?` title="${esc(title)}"`:''
+  if(src)return `<i class="avatar agent"${tip} aria-hidden="true"><img src="${src}" width="${size}" height="${size}" alt=""></i>`
+  const color=noteColors[[...service].reduce((n,c)=>n+c.codePointAt(0),0)%noteColors.length]
+  return `<i class="avatar agent note"${tip} aria-hidden="true"><svg viewBox="0 0 32 32" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="${service?`var(--${color})`:'white'}"${service?'':' stroke-dasharray="3 3"'} d="M6 2H26Q30 2 30 6V20L20 30H6Q2 30 2 26V6Q2 2 6 2Z"/>
+    ${service?`<path fill="white" d="M30 20H23Q20 20 20 23V30Z"/><text x="13.5" y="18" text-anchor="middle">${esc([...service][0].toUpperCase())}</text>`:'<path d="M16 11v10M11 16h10"/>'}</svg></i>`
 }
+const agentsIn=r=>r.agents??=[]
+const joinedAgents=r=>agentsIn(r).filter(a=>a.joined)
+// 다른 사람이 부르는 중인 에이전트는 들어온 뒤에만 보여요.
+const seenAgents=()=>agentsIn(room).filter(a=>a.joined||a.owner===me)
+const agentToken=()=>'mpa_'+crypto.getRandomValues(new Uint32Array(2)).join('')
+// 받침에 맞는 조사. 한글이 아니면 받침이 없는 것으로 봅니다.
+const josa=(word,[a,b])=>{const c=word.charCodeAt(word.length-1)-0xac00;return word+(c>=0&&c<11172&&c%28?a:b)}
 
-const agentDisplayName=a=>`${a.owner}의 ${a.service}`
-const connectedAgents=()=>agentState.invites.filter(a=>a.status==='CONNECTED')
-
-function agentHeaderBtn(){
-  const n=connectedAgents().length
-  return btn('ag:open','robot',`AI 에이전트${n?`<span class="agent-count">${n}</span>`:''}`,'outline small agent-trigger',n?`AI 에이전트 (${n}개 참여 중)`:'AI 에이전트 초대 및 관리')
-}
-
-function agentPromptText(inv){
-  const base='https://meetingpeek.example.com'
-  const roleLine=inv.role?`\n역할: ${inv.role}`:''
-  if(inv.mode==='browser'){
-    return `[MeetingPeek · ${agentDisplayName(inv)}]
-회의: ${room?.[0]??'첫 진입 플로우 설계'}
-전용 링크(1회용): ${base}/agent/${inv.token}
-권한: ${agentPerms[inv.perm]}${roleLine}`
-  }
-  return `[MeetingPeek · ${agentDisplayName(inv)}]
-회의: ${room?.[0]??'첫 진입 플로우 설계'}
-안내 문서: ${base}/api/agent/guide/${inv.token}
-토큰 헤더: X-Agent-Token: ${inv.token}
-권한: ${agentPerms[inv.perm]}${roleLine}`
-}
-
-function syncAgentInputs(){
-  const c=$('#agent-custom-svc'), r=$('#agent-role')
-  if(c)agentState.customService=c.value
-  if(r)agentState.role=r.value
-}
-
-function agentModal(){
+/* 부르기 */
+function agentModal(scene,title,html,back){
   if(dialog.open)dialog.close()
-  if(agentState.step==='setup')return agentStepSetup()
-  if(agentState.step==='role')return agentStepRole()
-  if(agentState.step==='done'&&agentState.issued)return agentStepDone()
-  return agentStepList()
-}
-
-function agentStepList(){
-  const rows=agentState.invites.filter(a=>a.status!=='REVOKED'&&a.status!=='LEFT').map(inv=>{
-    const canRevoke=inv.owner===me||space.owner===me
-    const meta=`${inv.mode==='api'?'API':'웹 링크'} · ${inv.status==='CONNECTED'?`${inv.connectedAt}부터 참여 중`:'입장 대기'}`
-    return `<div class="agent-row">
-      <i class="avatar agent-avatar" aria-hidden="true">${icon('robot')}</i>
-      <div class="grow">
-        <b>${esc(agentDisplayName(inv))}</b>
-        <small class="agent-meta ${inv.status==='CONNECTED'?'online':''}">${meta}</small>
-      </div>
-      ${canRevoke?btn('ag:revoke:'+inv.id,'','연결 끊기','outline small danger-btn'):''}
-    </div>`
-  }).join('')
-  modal('AI 에이전트',`<div class="agent-step">
-    ${rows?`<div class="agent-list">${rows}</div>`:'<p class="agent-empty">참여 중인 AI 에이전트가 없어요.</p>'}
-    <div class="agent-foot">${btn('ag:step:setup','plus','에이전트 초대','primary')}</div>
-  </div>`)
+  modal(`${back?btn(back,'back','','agent-back','이전'):''}${title}`,`<div class="agent-step" data-agent="${scene}">${html}</div>`)
   review.sync()
 }
-
-function agentStepSetup(){
-  const svc=agentState.service
-  modal('에이전트 초대 <small class="step-tag">1 / 2</small>',`<div class="agent-step">
-    <div class="agent-field">
-      <span>서비스</span>
-      <div class="agent-chips" role="radiogroup" aria-label="에이전트 서비스">
-        ${agentServices.map(s=>`<button type="button" data-a="ag:svc:${s}" class="outline small ${svc===s?'selected-chip':''}" aria-pressed="${svc===s}">${esc(s)}</button>`).join('')}
-      </div>
-      ${svc==='직접 입력'?`<input id="agent-custom-svc" maxlength="20" placeholder="서비스 이름 (예: 닷츠)" value="${esc(agentState.customService)}">`:''}
-    </div>
-    <div class="agent-field">
-      <span>연결 방식</span>
-      <div class="agent-seg" role="radiogroup" aria-label="연결 방식">
-        ${Object.entries(agentModes).map(([k,t])=>`<button type="button" data-a="ag:mode:${k}" class="${agentState.mode===k?'active':''}" aria-pressed="${agentState.mode===k}">${t}</button>`).join('')}
-      </div>
-    </div>
-    <div class="agent-field">
-      <span>권한</span>
-      <div class="agent-seg" role="radiogroup" aria-label="권한">
-        ${Object.entries(agentPerms).map(([k,t])=>`<button type="button" data-a="ag:perm:${k}" class="${agentState.perm===k?'active':''}" aria-pressed="${agentState.perm===k}">${t}</button>`).join('')}
-      </div>
-    </div>
-    <div class="agent-foot split-foot">
-      ${btn('ag:step:list','','이전','outline')}
-      ${btn('ag:next','','다음','primary')}
-    </div>
-  </div>`)
-  review.sync()
+// 멤버 초대 맨 아래 한 줄. 에이전트는 회의에 부르는 것이라 회의 안에서만 보입니다.
+function agentEntry(){
+  const on=joinedAgents(room), wait=seenAgents().find(a=>!a.joined)
+  const text=on.length>1?`${on.length}개 참여 중`:on.length?`${agentName(on[0])} 참여 중`:wait?`${wait.service} 기다리는 중`:'내가 쓰는 에이전트를 이 회의에 불러요'
+  return btn('ag:open','',`<span class="grow"><b>AI 에이전트</b><small>${esc(text)}</small></span>${icon('back')}`,'agent-entry','AI 에이전트')
+}
+function agentList(){
+  const rows=seenAgents().map(a=>`<div class="item">${agentAvatar(a.service)}<span class="grow">${esc(agentName(a))}<small>${a.joined?a.read?'읽기만 하는 중':'참여 중':'기다리는 중'}</small></span>${
+    !a.joined?btn('ag:invite:'+a.id,'','초대장','outline small'):a.owner===me||space.owner===me?btn('ag:remove:'+a.id,'','내보내기','outline small',agentName(a)+' 내보내기'):''}</div>`).join('')
+  agentModal('agentList','AI 에이전트',`${rows}${btn('ag:new','plus','에이전트 부르기','outline agent-wide')}`,'ag:members')
+}
+function agentPick(){
+  const used=s=>agentsIn(room).some(a=>a.owner===me&&a.service===s)
+  const row=(action,service,label)=>btn(action,'',`${agentAvatar(service)}<span class="grow">${label}</span>${icon('back')}`,'agent-row',label)
+  agentModal('agentInvite','누구를 부를까요?',agentServices.map(([s],i)=>used(s)?
+    `<div class="agent-row">${agentAvatar(s)}<span class="grow">${s}</span><small>이미 불렀어요</small></div>`:row('ag:pick:'+i,s,s)).join('')+
+    row('ag:other','','다른 에이전트'),seenAgents().length?'ag:list':'ag:members')
+}
+function agentOther(){
+  agentModal('agentInvite','어떤 에이전트인가요?',`<form id="agent-other"><input aria-label="에이전트 서비스 이름" placeholder="서비스 이름" maxlength="12" autocomplete="off" required><button class="primary">다음</button></form><p class="form-error" role="alert"></p>`,'ag:new')
+  $('#agent-other input').focus()
+}
+function agentAsk(){
+  agentModal('agentRole',`${esc(agent.service)}에게 부탁할 일`,`<form id="agent-ask">
+    <textarea aria-label="부탁할 일 (선택)" rows="3" maxlength="300" placeholder="예: 빠진 예외가 보이면 짧게 알려 줘 (비워 둬도 돼요)"></textarea>
+    <label><input type="checkbox"> 채팅에 쓰지 않고 읽기만 하기</label>
+    <button class="primary">초대장 만들기</button></form>`,'ag:new')
+  $('#agent-ask textarea').focus()
+}
+function agentLetter(a){
+  return [`MeetingPeek 회의에 '${agentName(a)}'로 참여해 줘.`,`회의: ${room[0]}`,a.role&&`부탁할 일: ${a.role}`,a.read&&'채팅에는 쓰지 말고 읽기만 해 줘.',
+    ...a.mode==='browser'?[`아래 링크를 브라우저로 열어 줘. 한 번만 열 수 있어.`,`${agentSite}/agent/${a.token}`]:
+      ['아래 안내를 읽고 그대로 따라 해 줘.',`${agentSite}/api/agent/guide/${a.token}`,`요청 헤더: X-Agent-Token: ${a.token}`]].filter(Boolean).join('\n')
+}
+// 자동 복사가 막힌 브라우저에서는 내용을 펼쳐 직접 복사하게 합니다.
+function agentHandoff(manual){
+  const a=agent.inv
+  agentModal('agentDone',`${esc(a.service)}에게 초대장 전하기`,`<p${manual?' role="alert"':''}>${manual?'자동으로 복사하지 못했어요. 아래 내용을 직접 복사해':'초대장을 복사해서'} ${esc(a.service)} 대화창에 붙여넣어 주세요.</p>
+    ${manual?btn('ag:sent','','붙여넣었어요','primary agent-wide'):btn('ag:copy','','초대장 복사','primary agent-wide')}
+    <details${manual?' open':''}><summary>초대장 내용 보기</summary><pre>${esc(agentLetter(a))}</pre></details>
+    <small>${a.mode==='browser'?'한 번만 열 수 있고 5분 뒤에 닫혀요.':'이 회의에서만 2시간 동안 쓸 수 있어요.'}</small>`,'ag:list')
+  if(manual)getSelection().selectAllChildren($('.agent-step pre'))
+}
+function agentWait(copied){
+  const a=agent.inv
+  agentModal('agentWait','',`${vignette('search',`${esc(josa(a.service,'을를'))} 기다리고 있어요`,`<p>${copied?'초대장을 복사했어요. 대화창에 붙여넣어 주세요.<br>':''}창을 닫아도 들어오면 알려 드려요.</p>`)}
+    <div class="agent-actions">${btn('ag:copy','','다시 복사','outline small')}${btn('ag:cancel','','초대 취소','outline small')}</div>
+    ${a.mode==='api'?btn('ag:switch','','못 들어오면 웹 링크로 바꾸기','agent-text'):''}`,'ag:list')
+}
+async function agentCopy(){
+  const a=agent.inv, r=room
+  try{await navigator.clipboard.writeText(agentLetter(a))}
+  catch{return agentHandoff(true)}
+  if(room===r&&agentsIn(r).includes(a))agentSent(true)
+}
+// 데모: 붙여넣은 것처럼 5초 뒤 들어와 한마디 합니다.
+function agentSent(copied){
+  const a=agent.inv, r=room
+  agentWait(copied)
+  clearTimeout(agentTimer)
+  agentTimer=setTimeout(()=>agentJoin(r,a),5000)
+}
+function agentJoin(r,a){
+  if(!agentsIn(r).includes(a)||a.joined)return
+  a.joined=now()
+  const scene=dialog.open&&$('dialog [data-agent]')?.dataset.agent
+  if(room===r){
+    if(agent.inv===a&&(scene==='agentWait'||scene==='agentDone'))dialog.close()
+    else if(scene==='agentList')agentList()
+    agentHeader()
+  }
+  toast(`${josa(agentName(a),'이가')} 들어왔어요`)
+  if(!a.read)agentTimer=setTimeout(()=>agentsIn(r).includes(a)&&agentSay(r,a,'안녕하세요. 지금까지의 보드와 대화를 읽었어요.'),2000)
+}
+const agentHeader=()=>{const b=$('.work .members');if(b)b.outerHTML=membersBtn()}
+function agentSay(r,a,text){
+  const time=now(), m=[agentName(a),time,text]
+  m.agent=a.service
+  r[3].push(m);r[1]=time
+  record(r,'채팅',time,r[2],r[3].length-1,undefined,m[0])
+  if(room!==r||!$('.log'))return
+  // 쓰던 글과 보고 있던 시점은 그대로 둡니다.
+  const old=$('#send input'), draft=old.value, focused=document.activeElement===old, top=$('.log').scrollTop
+  chat();paint()
+  $('#send input').value=draft;if(focused)$('#send input').focus()
+  $('.log').scrollTop=past<0?99999:top
+}
+function agentRemove(a){
+  agentModal('agentRemove',`${esc(josa(agentName(a),'을를'))} 내보낼까요?`,`<p>지금까지 한 말은 채팅에 남아요.</p>${btn('ag:out:'+a.id,'','내보내기','primary agent-wide')}`,'ag:list')
+}
+function agentDrop(a){
+  clearTimeout(agentTimer)
+  room.agents=agentsIn(room).filter(x=>x!==a)
+  agentHeader()
 }
 
-function agentStepRole(){
-  const svc=agentState.service==='직접 입력'?agentState.customService:agentState.service
-  modal('역할 정하기 <small class="step-tag">2 / 2</small>',`<form id="agent-role-form" class="agent-step">
-    <p class="agent-sub">${esc(me)}의 ${esc(svc)} · ${agentModes[agentState.mode].split(' ')[0]} · ${agentPerms[agentState.perm]}</p>
-    <label class="agent-field">
-      <span>역할 지시 <small>선택</small></span>
-      <textarea id="agent-role" rows="3" maxlength="300" placeholder="예: 누락된 예외와 일정 리스크만 짧게 제안해 줘.">${esc(agentState.role)}</textarea>
-    </label>
-    <div class="agent-foot split-foot">
-      ${btn('ag:step:setup','','이전','outline')}
-      <button type="submit" class="primary">초대 만들기</button>
-    </div>
-  </form>`)
-  $('#agent-role')?.focus()
-  review.sync()
+/* 버튼. 'ag:동작:값' */
+function agentAct(rest){
+  const [act,val]=rest.split(':'), a=room&&agentsIn(room).find(x=>x.id===+val)
+  switch(act){
+    case 'members':dialog.close();return inviteModal()
+    case 'open':case 'list':return seenAgents().length?agentList():agentPick()
+    case 'new':return agentPick()
+    case 'other':return agentOther()
+    case 'pick':[agent.service,agent.mode]=agentServices[val];return agentAsk()
+    case 'invite':agent.inv=a;return a?agentHandoff():agentList()
+    case 'copy':return agentCopy()
+    case 'sent':return agentSent()
+    case 'switch': // 새 초대장을 만들고 앞의 것은 못 쓰게 합니다
+      clearTimeout(agentTimer);Object.assign(agent.inv,{mode:'browser',token:agentToken()});return agentHandoff()
+    case 'cancel':agentDrop(agent.inv);dialog.close();return toast('초대를 취소했어요')
+    case 'remove':return agentRemove(a)
+    case 'out':agentDrop(a);dialog.close();return toast(`${josa(agentName(a),'을를')} 내보냈어요`)
+    case 'leave':samples[0].agents=agentsIn(samples[0]).filter(x=>x.mode!=='browser');return go('agentClosed')
+  }
 }
-
-function agentStepDone(){
-  const inv=agentState.issued
-  modal('초대가 준비됐어요',`<div class="agent-step">
-    <p class="agent-sub"><b>${esc(agentDisplayName(inv))}</b> · ${inv.mode==='api'?'API · 2시간 유효':'1회용 웹 링크 · 5분 내 입장'}</p>
-    <p class="agent-guide-hint">아래 안내문을 ${esc(inv.service)} 채팅창에 그대로 붙여넣으세요.</p>
-    <textarea readonly rows="5" class="agent-prompt-box" aria-label="에이전트 전달 안내문">${esc(agentPromptText(inv))}</textarea>
-    <div class="agent-foot split-foot">
-      ${btn('ag:step:list','','목록으로','outline')}
-      ${btn('ag:copy','check','안내문 복사','primary')}
-    </div>
-  </div>`)
-  review.sync()
-}
-
-function postAgentMessage(inv,text){
-  if(!room)return
-  const time=now(), label=agentDisplayName(inv)
-  const m=[label,time,text]
-  m.agent={inviteId:inv.id,owner:inv.owner,service:inv.service,mode:inv.mode}
-  room[3].push(m)
-  room[1]=time
-  record(room,'채팅',time,room[2],room[3].length-1,undefined,label)
-  inv.status='CONNECTED'
-  inv.connectedAt=time
-}
-
-function seedAgentDemoChat(){
-  const r=samples[0]
-  if(r[3].some(m=>m.agent))return
-  const muse=agentState.invites[0]
-  const m=[agentDisplayName(muse),'14:33','보드 메모와 대화를 확인했어요. 초대 링크 만료 시간은 기본 24시간으로 두고, 만료 시 재발급 안내를 띄우는 방안을 제안합니다.']
-  m.agent={inviteId:muse.id,owner:muse.owner,service:muse.service,mode:'api'}
-  r[3].push(m)
-  record(r,'채팅','14:33',r[2],r[3].length-1,undefined,agentDisplayName(muse))
-}
-
-function renderAgentView(){
-  const inv=agentState.invites.find(a=>a.token===agentState.activeToken)||agentState.invites[1]
-  const r=samples[0]
-  const canvasItems=r[2].filter(o=>o[0]!=='line').map(o=>`<li>${esc(o[2].replaceAll('\n',' '))}</li>`).join('')
-  const chatItems=r[3].map(m=>`<li class="agent-chat-item ${m.agent?'is-agent':''}">
-    <div class="agent-chat-meta"><b>${esc(m[0])}</b>${m.agent?'<span class="agent-badge">AI</span>':''}<time>${m[1]}</time></div>
-    <p>${esc(m[2])}</p>
-  </li>`).join('')
-  const readonly=inv.perm==='read'||inv.status==='REVOKED'||inv.status==='LEFT'
-  return `<main class="agent-standalone">
-    <header class="agent-top-bar">
-      <div class="agent-top-left">
-        <strong>${esc(r[0])}</strong>
-        <small>${esc(agentDisplayName(inv))} · AI 에이전트 전용${inv.role?` · ${esc(inv.role)}`:''}</small>
-      </div>
-      ${btn('ag:leaveweb:'+inv.id,'logout','참여 종료','outline small')}
-    </header>
-    <div class="agent-grid">
-      <section class="agent-card" aria-labelledby="ag-canvas-title">
-        <h2 id="ag-canvas-title">보드 요약</h2>
-        <ol class="agent-canvas-list">${canvasItems}</ol>
-      </section>
-      <section class="agent-card" aria-labelledby="ag-chat-title">
-        <h2 id="ag-chat-title">회의 채팅</h2>
-        <ol class="agent-chat-log" aria-live="polite">${chatItems}</ol>
-        ${readonly?`<p class="agent-empty">${inv.perm==='read'?'읽기 전용으로 참여 중이에요.':'참여가 종료됐어요.'}</p>`:
-        `<form id="agent-web-send" class="agent-composer" data-inv="${inv.id}">
-          <label for="agent-web-input">${esc(agentDisplayName(inv))} 발언 입력</label>
-          <textarea id="agent-web-input" rows="2" maxlength="2000" required placeholder="의견을 입력하세요"></textarea>
-          <button type="submit" class="primary small">${icon('send')}등록</button>
-        </form>`}
-      </section>
-    </div>
-  </main>`
-}
-
-function renderAgentBlocked(){
-  const isApi=agentState.blockedReason==='api_only'
-  return `<main class="center dots"><article class="welcome agent-blocked">
-    <div class="agent-blocked-icon">${icon('shield')}</div>
-    <h1>AI 에이전트 전용 링크예요</h1>
-    <p>${isApi
-      ?'API 전용으로 발급된 초대라 브라우저에서는 참여할 수 없어요.'
-      :`현재 <b>${esc(me)}</b> 계정으로 로그인돼 있어요. 사람은 일반 회의 화면에서 직접 참여해 주세요.`
-    }</p>
-    ${btn('ag:backroom','board','회의 보드로 이동','primary')}
-  </article></main>`
-}
-
 document.addEventListener('submit',e=>{
-  if(e.target.id==='agent-role-form'){
-    e.preventDefault()
-    syncAgentInputs()
-    const svc=agentState.service==='직접 입력'?agentState.customService.trim():agentState.service
-    const nextId=Math.max(0,...agentState.invites.map(a=>a.id))+1
-    const token='mpa_'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,8)
-    const inv={
-      id:nextId,owner:me,service:svc,mode:agentState.mode,perm:agentState.perm,
-      status:'PENDING',role:agentState.role.trim(),connectedAt:'',token
-    }
-    agentState.invites.unshift(inv)
-    agentState.issued=inv
-    agentState.step='done'
-    agentModal()
-    return
-  }
-  if(e.target.id==='agent-web-send'){
-    e.preventDefault()
-    const input=$('#agent-web-input'), text=input.value.trim()
+  const id=e.target.id
+  if(!['agent-other','agent-ask','agent-send'].includes(id))return
+  e.preventDefault()
+  const field=e.target.querySelector('input:not([type=checkbox]),textarea'), text=field.value.trim()
+  if(id==='agent-other'){
     if(!text)return
-    const inv=agentState.invites.find(a=>a.id===+e.target.dataset.inv)||agentState.invites[1]
-    room=samples[0]
-    postAgentMessage(inv,text)
-    render()
-    $('.agent-chat-log').scrollTop=99999
+    if(agentsIn(room).some(a=>a.owner===me&&a.service===text)){$('.agent-step .form-error').textContent='이미 부른 에이전트예요.';return field.focus()}
+    Object.assign(agent,{service:text,mode:'api'})
+    return agentAsk()
   }
+  if(id==='agent-ask'){
+    agent.inv={id:++agentIds,owner:me,service:agent.service,mode:agent.mode,read:e.target.querySelector('[type=checkbox]').checked,role:text,token:agentToken()}
+    agentsIn(room).push(agent.inv)
+    return agentHandoff()
+  }
+  if(!text)return
+  agentSay(samples[0],webAgent(),text)
+  render();scrollTo(0,document.body.scrollHeight);$('#agent-send textarea').focus()
 })
 
-function agentAct(rest){
-  const [act,val]=rest.split(':'), id=+val
-  switch(act){
-    case 'open':agentState.chatScene=false;agentState.step='list';return agentModal()
-    case 'step':syncAgentInputs();agentState.step=val||'list';return agentModal()
-    case 'svc':syncAgentInputs();agentState.service=val;return agentModal()
-    case 'mode':syncAgentInputs();agentState.mode=val;return agentModal()
-    case 'perm':syncAgentInputs();agentState.perm=val;return agentModal()
-    case 'next':{
-      syncAgentInputs()
-      if(agentState.service==='직접 입력'&&!agentState.customService.trim()){
-        $('#agent-custom-svc')?.focus()
-        return toast('에이전트 서비스 이름을 입력해 주세요')
-      }
-      agentState.step='role'
-      return agentModal()
-    }
-    case 'copy':{
-      const box=$('.agent-prompt-box')
-      if(box)navigator.clipboard?.writeText(box.value).catch(()=>{})
-      const b=$('dialog [data-a="ag:copy"]')
-      if(b)b.innerHTML=icon('check')+'복사됨'
-      return toast('안내문을 복사했어요')
-    }
-    case 'revoke':{
-      const inv=agentState.invites.find(a=>a.id===id)
-      if(!inv)return
-      inv.status='REVOKED'
-      toast(`${agentDisplayName(inv)} 연결을 끊었어요`)
-      return agentModal()
-    }
-    case 'leaveweb':{
-      const inv=agentState.invites.find(a=>a.id===id)
-      if(inv)inv.status='LEFT'
-      toast('에이전트 참여를 종료했어요')
-      return render()
-    }
-    case 'backroom':agentState.chatScene=false;return go('room',samples[0])
-  }
+/* 브라우저로 들어온 에이전트의 화면 (/agent/{token}). 사람 화면으로 나가는 링크는 두지 않습니다. */
+const webAgent=()=>agentsIn(samples[0]).find(a=>a.joined&&a.mode==='browser')
+function agentPage(){
+  const r=samples[0], a=webAgent()
+  if(!a)return agentStop('agentClosed')
+  return `<main class="agent-page"><div class="row"><h1 class="grow">${esc(r[0])}</h1>${btn('ag:leave','','나가기','outline small')}</div>
+    <p>${esc(agentName(a))} 자격으로 참여하고 있어요.${a.role?` 부탁받은 일: ${esc(a.role)}`:''}</p>
+    <h2>보드</h2><ul>${r[2].filter(o=>o[0]!=='line').map(o=>`<li>${esc(o[2].replaceAll('\n',' '))}</li>`).join('')}</ul>
+    <h2>채팅</h2><ol>${r[3].map(m=>`<li class="msg">${m.agent?agentAvatar(m.agent):avatar(m[0])}<div><b>${esc(m[0])}</b> <small>${m[1]}</small>${m.agent?'<small>AI 에이전트</small>':''}<p class="bubble">${esc(m[2])}</p></div></li>`).join('')}</ol>
+    ${a.read?'<p>읽기만 할 수 있는 초대예요.</p>':`<form id="agent-send"><textarea aria-label="메시지" rows="1" maxlength="400" required placeholder="메시지 입력..."></textarea><button class="primary" aria-label="전송">${icon('send')}</button></form>`}</main>`
+}
+// 막힌 화면. 누구의 어떤 회의인지, 왜 닫혔는지는 자세히 알려 주지 않아요.
+function agentStop(kind){
+  const [title,text]=kind==='agentBlocked'?['에이전트만 쓰는 링크예요','이 탭을 닫고, 원래 쓰던 MeetingPeek에서 회의를 열어 주세요.']:['닫힌 링크예요','이미 썼거나 시간이 지났어요. 부른 사람에게 새 초대장을 받아 주세요.']
+  return `<main class="center dots"><article class="welcome">${character('lost')}<h1>${title}</h1><p>${text}</p></article></main>`
 }
 
+/* 디자인 검토 메뉴에서 바로 여는 장면 */
 const agentScreens={
-  agentList:'에이전트 목록 모달',
-  agentInvite:'초대 1단계 · 서비스/방식',
-  agentRole:'초대 2단계 · 역할 입력',
-  agentDone:'초대 완료 · 안내문 복사',
-  agentChat:'에이전트 참여 채팅',
-  agentView:'브라우저 에이전트 화면 (/agent/:token)',
-  agentBlocked:'사람 접근 차단 화면'
+  agentEntry:'멤버 초대 안의 입구',agentInvite:'1. 누구를 부를지',agentRole:'2. 부탁할 일',agentDone:'3. 초대장 전하기',agentWait:'4. 기다리기',
+  agentChat:'회의에 들어온 에이전트',agentList:'부른 에이전트 목록',agentRemove:'내보내기',
+  agentView:'에이전트가 보는 화면 (/agent)',agentBlocked:'사람이 링크를 연 경우',agentClosed:'닫힌 링크'
+}
+const agentPages=['agentView','agentBlocked','agentClosed']
+// 화면을 그리기 전에 예시 에이전트를 준비합니다. 다른 장면에는 남기지 않아요.
+function agentSeed(key){
+  const r=samples[0]
+  clearTimeout(agentTimer)
+  while(r[3].at(-1)?.sample&&r.events.at(-1).message===r[3].length-1){r[3].pop();r.events.pop()}
+  r.agents=[]
+  if(!['agentChat','agentList','agentRemove','agentView'].includes(key))return
+  r.agents=[{id:++agentIds,owner:me,service:'뮤즈',mode:'api',role:'',joined:'14:33'},
+    {id:++agentIds,owner:'박지호',service:'피클',mode:'browser',role:'초대 링크 만료 시간의 대안을 정리해 줘.',joined:'14:33'},
+    {id:++agentIds,owner:'최민준',service:'닷츠',mode:'api',role:'',joined:'14:33'}]
+  if(r[3].at(-1).agent)return
+  const m=[agentName(r.agents[0]),'14:33','초대 링크는 24시간 뒤에 닫고, 닫힌 링크를 열면 다시 요청하게 하면 어떨까요?']
+  m.agent='뮤즈';m.sample=true
+  r[3].push(m)
+  record(r,'채팅','14:33',r[2],r[3].length-1,undefined,m[0])
 }
 function agentShow(key){
-  agentState.chatScene=key==='agentChat'
-  if(key==='agentList'){agentState.step='list';agentModal();return}
-  if(key==='agentInvite'){agentState.step='setup';agentModal();return}
-  if(key==='agentRole'){agentState.step='role';agentModal();return}
-  if(key==='agentDone'){agentState.issued=agentState.invites[0];agentState.step='done';agentModal();return}
-  if(key==='agentChat'){seedAgentDemoChat();chat();seek(-1);$('.log').scrollTop=99999;return}
-  if(key==='agentView'){seedAgentDemoChat();agentState.activeToken=agentState.invites[1].token;return}
-  if(key==='agentBlocked'){agentState.blockedReason='logged_in';return}
+  if(agentPages.includes(key))return
+  if(key==='agentChat'){$('.log').scrollTop=99999;return}
+  if(key==='agentEntry')return inviteModal()
+  if(key==='agentList')return agentList()
+  if(key==='agentRemove')return agentRemove(room.agents[0])
+  if(key==='agentInvite')return agentPick()
+  ;[agent.service,agent.mode]=agentServices[0]
+  if(key==='agentRole')return agentAsk()
+  agent.inv={id:++agentIds,owner:me,service:agent.service,mode:agent.mode,read:false,role:'빠진 예외가 보이면 짧게 알려 줘.',token:agentToken()}
+  room.agents=[agent.inv]
+  return key==='agentDone'?agentHandoff():agentWait()
 }
 function agentScene(){
-  if(page==='agentView')return 'agentView'
-  if(page==='agentBlocked')return 'agentBlocked'
-  if(dialog.open&&$('.agent-step')){
-    return {list:'agentList',setup:'agentInvite',role:'agentRole',done:'agentDone'}[agentState.step]||'agentList'
-  }
-  if(agentState.chatScene&&room?.demo&&!peek.open&&past<0)return 'agentChat'
-  return ''
+  if(agentPages.includes(page))return page
+  if(dialog.open)return $('dialog .agent-entry')?'agentEntry':$('dialog [data-agent]')?.dataset.agent??''
+  return room?.demo&&past<0&&room[3].at(-1).agent&&!peekScene()?'agentChat':''
 }

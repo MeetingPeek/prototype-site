@@ -48,7 +48,5 @@ const paths={
  undo:'M8 5L2 11l6 6M3 11h12q7 0 6 8',clock:'M4 7a9 9 0 1 1-1 8M3 3v5h5M12 7v6l4 2',
  send:'M12 20V4M5 11l7-7 7 7', play:'M6 4v16l13-8z',pause:'M8 5v14M16 5v14',
  logout:'M10 4H4v16h6M9 12h13M17 7l5 5-5 5', trash:'M3 6h18M9 3h6M6 6l1 15h10l1-15M10 10v7M14 10v7',
- check:'M4 13l5 5L20 6', minus:'M5 12h14',crown:'M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z', text:'M4 7V4h16v3M12 4v16M8 20h8',
- robot:'M12 2v3M7 9h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3ZM9 14h.01M15 14h.01M9.5 17.5h5M4 13H2M22 13h-2',
- shield:'M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3ZM9.5 12l1.8 1.8L15 10'
+ check:'M4 13l5 5L20 6', minus:'M5 12h14',crown:'M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z', text:'M4 7V4h16v3M12 4v16M8 20h8'
 }

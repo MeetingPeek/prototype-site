@@ -42,8 +42,8 @@ function renderPage(){
     <p><b>${esc(linkInvite.space)}</b> 워크스페이스<br><small>멤버 ${linkInvite.members.length}명 · ${linkInvite.members.map(esc).join(', ')}</small></p>
     ${btn('joinlink','','참여하기','primary')}${btn('friends','','나중에','outline')}</article></main>`;return
   }
-  if(page==='agentView'){$('#app').innerHTML=renderAgentView();return}
-  if(page==='agentBlocked'){$('#app').innerHTML=renderAgentBlocked();return}
+  if(page==='agentView'){$('#app').innerHTML=agentPage();return}
+  if(page==='agentBlocked'||page==='agentClosed'){$('#app').innerHTML=agentStop(page);return}
   $('#app').innerHTML=`<header>${brand}<span class="grow"></span>${btn('friends','users','친구'+(requests.length?`<span class="badge">${requests.length}</span>`:''),'friendLink',requests.length?`친구, 받은 요청 ${requests.length}개`:'친구')}${btn('profile','',avatar(me)+'이서윤','','내 프로필')}</header>
   <main><nav>${page==='noSpaces'?'':spaces.map((s,i)=>btn('space:'+i,'',esc(s.initials),'tile '+(s===space&&page!=='friends'?'selected ':'')+['yellow','blue','green'][i%3],s.name)).join('')}${btn('addspace','plus','','tile dashed','워크스페이스 만들기')}</nav>
   ${specialScreen(page)||(page==='friends'?list(true):room?board():list(false))}</main>`
@@ -151,10 +151,13 @@ function inviteModal(){
   modal('멤버 초대',`<div class="invite"><h4>친구 초대</h4>${rows||'<p>초대할 친구가 없어요.</p>'}
     <h4>링크로 초대</h4><p class="hint">링크만 있으면 친구가 아니어도 들어올 수 있어요.</p>
     <div class="link-row"><input readonly aria-label="초대 링크" value="${location.origin+location.pathname}#view=join"><button type="button" class="outline small" data-a="copylink">복사</button></div>
-    ${btn('openlink','','링크로 들어온 화면 보기 (데모)','plain small')}</div>`)
+    ${btn('openlink','','링크로 들어온 화면 보기 (데모)','plain small')}${room?agentEntry():''}</div>`)
+  review.sync()
 }
+// 회의에 있는 에이전트(왼쪽)와 사람들. 누르면 멤버 초대가 열려요.
+const membersBtn=()=>btn('invite','',joinedAgents(room).slice(0,3).map(a=>agentAvatar(a.service,agentName(a))).join('')+[...space.members].sort((a,b)=>isOn(b)-isOn(a)).slice(0,3).map(n=>avatar(n,1)).join('')+icon('plus'),'members','멤버 초대')
 function board(){
-  return `<section class="work"><div class="row heading">${btn('home','back',esc(space.name),'crumb','회의 목록으로')}<span>/</span><h2>${esc(room[0])}</h2><div class="grow"></div>${agentHeaderBtn()}${btn('invite','',[...space.members].sort((a,b)=>isOn(b)-isOn(a)).slice(0,3).map(n=>avatar(n,1)).join('')+icon('plus'),'members','멤버 초대')}</div>
+  return `<section class="work"><div class="row heading">${btn('home','back',esc(space.name),'crumb','회의 목록으로')}<span>/</span><h2>${esc(room[0])}</h2><div class="grow"></div>${membersBtn()}</div>
   <div class="dots canvas">${keysHelp()}<div class="tools"></div><div id="paper"></div><div class="timeline"></div>${peekPanel()}</div></section><aside class="conversation"></aside>`
 }
 // Separate moving parts, drawn to match the supplied MeetingPeek logo.
@@ -195,7 +198,7 @@ function mascotArt(){
 function chat(){
   $('.conversation').innerHTML=`<div class="row heading"><h3>${icon('chat')}${room?'회의':'공용'} 채팅</h3><small>${messages().length}</small></div>
   <div class="log">${messages().length?'<div class="date">오늘</div>':vignette('plane','첫 메시지를 보내 보세요.')}
-  ${messages().map(([n,t,m],i)=>{const item=messages()[i],ag=item.agent;return `<div class="msg ${ag?'agent-msg':n===me?'mine':''}${item.peek||item.bot?' with':''}">${ag?`<i class="avatar agent-avatar" aria-hidden="true">${icon('robot')}</i>`:avatar(n)}<div><b>${esc(n)}</b>${ag?'<span class="agent-badge">AI 에이전트</span>':''} <small>${t}</small>${item.peek?'<small class="with-peek">피크와 함께</small>':''}${room?btn('past:'+i,'',esc(m),'bubble',t+' 보드 보기'):`<div class="bubble">${esc(m)}</div>${botCards(item)}`}</div></div>`}).join('')}</div>
+  ${messages().map(([n,t,m],i)=>{const item=messages()[i],ag=item.agent;return `<div class="msg ${n===me?'mine':''}${item.peek||item.bot?' with':''}">${ag?agentAvatar(ag):avatar(n)}<div><b>${esc(n)}</b> <small>${t}</small>${ag?'<small>AI 에이전트</small>':''}${item.peek?'<small class="with-peek">피크와 함께</small>':''}${room?btn('past:'+i,'',esc(m),'bubble',t+' 보드 보기'):`<div class="bubble">${esc(m)}</div>${botCards(item)}`}</div></div>`}).join('')}</div>
   ${room?'<small class="hint">메시지를 누르면 당시 보드가 열려요</small>':`<div class="peek-chips">${botAsks.map((q,i)=>btn('bot:'+i,'',q,'outline small')).join('')}</div>`}
   <form id="send"><input aria-label="메시지" placeholder="${room?'메시지 입력...':'메시지 입력, @피크로 물어보기'}" maxlength="400" required>${polishBtn()}<button aria-label="전송" class="primary">${icon('send')}</button></form>`
 }

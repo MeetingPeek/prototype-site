@@ -509,68 +509,44 @@ dialog textarea{flex:1;min-width:0;border:0;outline:0;resize:vertical;font:inher
 .bot-card .source{margin-top:6px;padding:8px 10px;font-size:13px;font-weight:500}
 @media(max-width:740px){.item [data-a^="minutes"] svg{display:none}.item .small{padding:4px 7px;font-size:12px}.item{gap:4px}}
 
-/* 개인 AI 에이전트 초대 및 참여 */
-.agent-trigger{gap:6px;white-space:nowrap;border-color:var(--line-strong);background:white;padding:5px 10px;font-size:13px}
-.agent-trigger:hover{border-color:var(--ink)}
-.agent-trigger svg{width:16px;height:16px}
-.agent-count{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#1f9a5a;color:white;font-size:11px;font-weight:800}
-dialog:has(.agent-step){width:min(94%,420px)}
-.step-tag{margin-left:6px;font-weight:600;color:var(--muted)}
-.agent-step{display:grid;gap:16px;margin:0;padding:0;border:0;background:transparent}
-.agent-empty{margin:12px 0;text-align:center;color:var(--muted);font-size:14px}
-.agent-list{display:grid;gap:8px}
-.agent-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:white}
-.agent-row .grow{display:grid;gap:1px}
-.agent-meta.online{color:#1f9a5a;font-weight:600}
-.agent-field{display:grid;gap:8px;font-size:13px;font-weight:700}
-.agent-field>span small{font-weight:500;margin-left:4px}
-.agent-field input,.agent-field textarea{width:100%;font:inherit;font-weight:500;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:white;color:var(--ink)}
-.agent-field input:focus,.agent-field textarea:focus{outline:0;border-color:var(--ink)}
-.agent-chips{display:flex;flex-wrap:wrap;gap:6px}
-.agent-chips .selected-chip{background:var(--sun);border:var(--edge)}
-.agent-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--hover)}
-.agent-seg button{padding:7px 8px;border:0;border-radius:9px;font-size:13px;color:var(--muted)}
-.agent-seg button:hover{transform:none;color:var(--ink)}
-.agent-seg button.active{background:white;border:1px solid var(--ink);color:var(--ink);padding:7px 8px}
-.agent-sub{margin:0;font-size:13px;color:var(--muted)}
-.agent-sub b{color:var(--ink)}
-.agent-guide-hint{margin:-8px 0 0;font-size:13px;color:var(--muted);word-break:keep-all}
-.agent-prompt-box{width:100%;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;padding:10px 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--subtle);color:var(--ink);resize:none}
-.agent-foot{display:flex;gap:8px;margin-top:4px}
-.agent-foot>button{flex:1}
-.agent-foot.split-foot>button:first-child{flex:0 0 auto;min-width:92px}
-dialog .agent-foot .outline{margin-bottom:0}
-.danger-btn{color:#c62f3a;border-color:#efb8be}
-.danger-btn:hover{border-color:#c62f3a;background:#fff5f6}
-/* 회의 채팅 내 에이전트 발언 구분 */
-.avatar.agent-avatar{border-radius:10px;background:var(--mint);color:var(--ink)}
-.avatar.agent-avatar svg{width:18px;height:18px}
-.agent-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:6px;background:var(--mint);border:1px solid var(--ink);font-size:10px;font-weight:800;vertical-align:1px}
-.msg.agent-msg .bubble{background:#eefaf3;border:1.5px solid #2b8a5b}
-.msg.agent-msg .bubble:hover,.msg.agent-msg .bubble.focus{background:#fff0ae;border-color:var(--ink)}
-/* Phase 2: 브라우저 에이전트 전용 화면 (/agent/:token) */
-.agent-standalone{height:auto;min-height:100dvh;max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding:24px 18px 36px}
-.agent-top-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;height:auto;padding:14px 18px;border:1px solid var(--line-strong);border-radius:16px;background:white}
-.agent-top-left{display:grid;gap:2px}
-.agent-top-left strong{font-size:18px}
-.agent-grid{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start}
-.agent-card{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:white}
-.agent-card h2{font-size:15px}
-.agent-canvas-list{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;color:var(--ink)}
-.agent-chat-log{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:50dvh;overflow:auto}
-.agent-chat-item{padding:10px 12px;border-radius:12px;background:#f5f7fa}
-.agent-chat-item.is-agent{background:#eefaf3;border:1px solid #98d9b7}
-.agent-chat-meta{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:3px}
-.agent-chat-meta time{margin-left:auto;font-size:12px;color:var(--muted)}
-.agent-chat-item p{font-size:14px;line-height:1.55;word-break:keep-all}
-.agent-composer{display:grid;gap:8px;margin:0;padding:10px;border:1px solid var(--line-strong);border-radius:12px;background:white}
-.agent-composer label{font-size:12px;font-weight:700;color:var(--muted)}
-.agent-composer textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;resize:vertical}
-.agent-composer button{justify-self:end}
-/* 사람 접근 차단 화면 */
-.agent-blocked{width:min(94%,400px);text-align:center}
-.agent-blocked-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#ffe7ea;border:var(--edge);color:#c62f3a}
-.agent-blocked-icon svg{width:26px;height:26px}
-.agent-blocked p{font-size:14px;line-height:1.65;color:var(--muted);word-break:keep-all}
-.agent-blocked .primary{width:100%}
-@media(max-width:760px){.agent-grid{grid-template-columns:1fr}}
+/* 내 AI 에이전트 부르기. 사람은 동그란 아바타, 에이전트는 네모난 로고나 접힌 포스트잇 */
+.avatar.agent{border-radius:9px;background:white;overflow:hidden}.avatar.agent img{display:block}
+.avatar.note{border:0;border-radius:0;background:none;overflow:visible;rotate:-4deg}
+.avatar.note svg{width:32px;height:32px;margin:0}.avatar.note text{fill:var(--ink);stroke:none;font:800 12.5px var(--font)}
+.members .agent+.agent{margin-left:4px}.members .agent+.avatar:not(.agent){margin-left:14px}
+.msg:has(.avatar.agent) small{white-space:nowrap}
+.invite .item .outline{margin:0}
+.agent-entry{width:100%;margin-top:var(--s2);padding:var(--s3) var(--s2) 0;border-top:1px solid var(--line);border-radius:0;text-align:left}
+.agent-entry:hover{background:none;transform:none}.agent-entry:hover b{text-decoration:underline}
+.agent-entry b{font-size:14px}.agent-entry small{display:block}
+:is(.agent-entry,button.agent-row)>svg{width:16px;height:16px;rotate:180deg;color:var(--muted)}
+dialog:has(.agent-step){width:min(94%,400px)}
+.agent-back{margin:0 0 0 -10px;padding:4px}
+.agent-step p{margin:0 0 var(--s4);color:var(--muted);word-break:keep-all}
+.agent-step .form-error{margin:0;color:#c2334c}
+.agent-step>small{display:block;text-align:center}
+.agent-step .outline{margin-bottom:0}
+.agent-step .item small{display:block}
+.agent-step .item:hover{background:none}
+.agent-wide{width:100%;margin-top:var(--s4)}.agent-step p+.agent-wide{margin-top:0}
+.agent-row{display:flex;align-items:center;gap:var(--s3);width:100%;padding:var(--s3) var(--s2);border-bottom:1px solid var(--line);border-radius:0;font-weight:600;text-align:left}
+.agent-row:last-child{border:0}button.agent-row:hover{background:var(--subtle);transform:none}
+#agent-ask{display:grid;gap:var(--s3);margin:0;padding:0;border:0}
+#agent-ask textarea{padding:10px var(--s3);border:1px solid var(--line-strong);border-radius:12px;resize:none}
+#agent-ask textarea:focus{border-color:var(--ink)}
+#agent-ask label{display:flex;align-items:center;gap:var(--s2);font-size:13px;cursor:pointer}
+#agent-ask [type=checkbox]{flex:none;width:16px;height:16px;margin:0;accent-color:var(--ink)}
+.agent-step details{margin:var(--s3) 0;font-size:13px;color:var(--muted)}
+.agent-step summary{width:fit-content;margin:auto;cursor:pointer}
+.agent-step pre{margin:var(--s2) 0 0;padding:var(--s3);border-radius:12px;background:var(--subtle);color:var(--ink);font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.agent-step .vignette{padding:0;gap:var(--s2)}.agent-step .scene{width:150px}
+.agent-actions{display:flex;justify-content:center;gap:var(--s2)}
+.agent-text{display:block;margin:var(--s3) auto 0;padding:4px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+/* 브라우저로 들어온 에이전트의 화면 */
+.agent-page{display:block;height:auto;min-height:100dvh;width:min(100%,640px);margin:auto;padding:var(--s8) var(--s5);background:white;overflow:visible}
+.agent-page h1{font-size:20px}.agent-page>p{margin-top:var(--s1);color:var(--muted)}
+.agent-page h2{margin:var(--s6) 0 var(--s2);font-size:15px}
+.agent-page ul{margin:0;padding-left:var(--s5)}.agent-page ol{margin:0;padding:0;list-style:none}
+.agent-page form{align-items:flex-end;margin:0}
+.agent-page textarea{flex:1;min-width:0;padding:var(--s2) var(--s1);border:0;outline:0;resize:none;field-sizing:content;font:inherit;letter-spacing:inherit;color:inherit}
+.welcome:has(.lost) p{text-wrap:balance;text-align:center;color:var(--muted);word-break:keep-all}
