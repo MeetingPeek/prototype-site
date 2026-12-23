@@ -18,6 +18,13 @@ function agentAvatar(service,title=''){
     <g fill="white"><circle cx="11.5" cy="20" r="3.8"/><circle cx="20.5" cy="20" r="3.8"/></g><g fill="var(--ink)"><circle cx="12.5" cy="19.2" r="2"/><circle cx="21.5" cy="19.2" r="2"/></g></svg>`:icon('plus')
   return `<i class="avatar agent${service?'':' blank'}"${tip} aria-hidden="true">${art}</i>`
 }
+// 회의 헤더: 넷까지는 모두, 더 많으면 셋과 +N. 같은 서비스가 여럿이면 서로 다른 서비스를 먼저 보여줘요.
+function agentStack(list){
+  const first=list.filter((a,i)=>list.findIndex(b=>b.service===a.service)===i)
+  const order=[...first,...list.filter(a=>!first.includes(a))], show=order.length>4?3:4, rest=order.slice(show)
+  return order.slice(0,show).map(a=>agentAvatar(a.service,agentName(a))).join('')+
+    (rest.length?`<i class="avatar agent more" title="${esc(rest.map(agentName).join(', '))}" aria-hidden="true">+${rest.length}</i>`:'')
+}
 const agentsIn=r=>r.agents??=[]
 const joinedAgents=r=>agentsIn(r).filter(a=>a.joined)
 // 다른 사람이 부르는 중인 에이전트는 들어온 뒤에만 보여요.
@@ -39,9 +46,10 @@ function agentEntry(){
   return btn('ag:open','',`<span class="grow"><b>AI 에이전트</b><small>${esc(text)}</small></span>${icon('back')}`,'agent-entry','AI 에이전트')
 }
 function agentList(){
-  const rows=seenAgents().map(a=>`<div class="item">${agentAvatar(a.service)}<span class="grow">${esc(agentName(a))}<small>${a.joined?a.read?'읽기만 하는 중':'참여 중':'기다리는 중'}</small></span>${
+  // 내가 부른 에이전트를 먼저
+  const rows=seenAgents().sort((a,b)=>(b.owner===me)-(a.owner===me)).map(a=>`<div class="item">${agentAvatar(a.service)}<span class="grow">${esc(agentName(a))}<small>${a.joined?a.read?'읽기만 하는 중':'참여 중':'기다리는 중'}</small></span>${
     !a.joined?btn('ag:invite:'+a.id,'','초대장','outline small'):a.owner===me||space.owner===me?btn('ag:remove:'+a.id,'','내보내기','outline small',agentName(a)+' 내보내기'):''}</div>`).join('')
-  agentModal('agentList','AI 에이전트',`${rows}${btn('ag:new','plus','에이전트 부르기','outline agent-wide')}`,'ag:members')
+  agentModal('agentList','AI 에이전트',`<div class="agent-list">${rows}</div>${btn('ag:new','plus','에이전트 부르기','outline agent-wide')}`,'ag:members')
 }
 function agentPick(){
   const used=s=>agentsIn(room).some(a=>a.owner===me&&a.service===s)
@@ -189,7 +197,7 @@ function agentStop(kind){
 /* 디자인 검토 메뉴에서 바로 여는 장면 */
 const agentScreens={
   agentEntry:'멤버 초대 안의 입구',agentInvite:'1. 누구를 부를지',agentRole:'2. 부탁할 일',agentDone:'3. 초대장 전하기',agentWait:'4. 기다리기',
-  agentChat:'회의에 들어온 에이전트',agentList:'부른 에이전트 목록',agentRemove:'내보내기',
+  agentChat:'회의에 들어온 에이전트',agentMany:'에이전트가 많을 때',agentList:'부른 에이전트 목록',agentRemove:'내보내기',
   agentView:'에이전트가 보는 화면 (/agent)',agentBlocked:'사람이 링크를 연 경우',agentClosed:'닫힌 링크'
 }
 const agentPages=['agentView','agentBlocked','agentClosed']
@@ -199,10 +207,12 @@ function agentSeed(key){
   clearTimeout(agentTimer)
   while(r[3].at(-1)?.sample&&r.events.at(-1).message===r[3].length-1){r[3].pop();r.events.pop()}
   r.agents=[]
-  if(!['agentChat','agentList','agentRemove','agentView'].includes(key))return
+  if(!['agentChat','agentMany','agentList','agentRemove','agentView'].includes(key))return
   r.agents=[{id:++agentIds,owner:me,service:'뮤즈',mode:'api',role:'',joined:'14:33'},
     {id:++agentIds,owner:'박지호',service:'피클',mode:'browser',role:'초대 링크 만료 시간의 대안을 정리해 줘.',joined:'14:33'},
     {id:++agentIds,owner:'최민준',service:'모아봇',mode:'api',role:'',joined:'14:33'}]
+  if(key==='agentMany')r.agents.push(...[['최민준','뮤즈'],['최민준','클로드'],['박지호','닷츠'],['박지호','뮤즈'],['이서윤','도우미']]
+    .map(([owner,service])=>({id:++agentIds,owner,service,mode:'api',role:'',joined:'14:34'})))
   if(r[3].at(-1).agent)return
   const m=[agentName(r.agents[0]),'14:33','초대 링크는 24시간 뒤에 닫고, 닫힌 링크를 열면 다시 요청하게 하면 어떨까요?']
   m.agent='뮤즈';m.sample=true
@@ -211,7 +221,7 @@ function agentSeed(key){
 }
 function agentShow(key){
   if(agentPages.includes(key))return
-  if(key==='agentChat'){$('.log').scrollTop=99999;return}
+  if(key==='agentChat'||key==='agentMany'){$('.log').scrollTop=99999;return}
   if(key==='agentEntry')return inviteModal()
   if(key==='agentList')return agentList()
   if(key==='agentRemove')return agentRemove(room.agents[0])
@@ -225,5 +235,5 @@ function agentShow(key){
 function agentScene(){
   if(agentPages.includes(page))return page
   if(dialog.open)return $('dialog .agent-entry')?'agentEntry':$('dialog [data-agent]')?.dataset.agent??''
-  return room?.demo&&past<0&&room[3].at(-1).agent&&!peekScene()?'agentChat':''
+  return room?.demo&&past<0&&room[3].at(-1).agent&&!peekScene()?joinedAgents(room).length>4?'agentMany':'agentChat':''
 }

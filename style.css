@@ -513,7 +513,10 @@ dialog textarea{flex:1;min-width:0;border:0;outline:0;resize:vertical;font:inher
 .avatar.agent{border:1px solid rgb(10 24 49/.12);border-radius:9px;background:white;overflow:hidden}
 .avatar.agent :is(img,svg){display:block;width:100%;height:100%;margin:0}
 .avatar.agent.blank{border-color:transparent;background:var(--hover);color:var(--muted)}.avatar.blank svg{padding:7px}
-.members .agent+.agent{margin-left:4px}.members .agent+.avatar:not(.agent){margin-left:14px}
+.avatar.agent.more{border-color:transparent;background:var(--hover);color:var(--muted)}
+.members .agent{box-shadow:0 0 0 1.5px white}.members .agent+.agent{margin-left:-5px}
+.agent-list{max-height:min(46dvh,370px);overflow:auto;scrollbar-width:thin}.agent-list .item:last-child{border:0}
+.members .agent+.avatar:not(.agent){margin-left:14px}
 .msg:has(.avatar.agent) small{white-space:nowrap}
 .invite .item .outline{margin:0}
 .agent-entry{width:100%;margin-top:var(--s2);padding:var(--s3) var(--s2) 0;border-top:1px solid var(--line);border-radius:0;text-align:left}

@@ -155,7 +155,7 @@ function inviteModal(){
   review.sync()
 }
 // 회의에 있는 에이전트(왼쪽)와 사람들. 누르면 멤버 초대가 열려요.
-const membersBtn=()=>btn('invite','',joinedAgents(room).slice(0,3).map(a=>agentAvatar(a.service,agentName(a))).join('')+[...space.members].sort((a,b)=>isOn(b)-isOn(a)).slice(0,3).map(n=>avatar(n,1)).join('')+icon('plus'),'members','멤버 초대')
+const membersBtn=()=>btn('invite','',agentStack(joinedAgents(room))+[...space.members].sort((a,b)=>isOn(b)-isOn(a)).slice(0,3).map(n=>avatar(n,1)).join('')+icon('plus'),'members','멤버 초대')
 function board(){
   return `<section class="work"><div class="row heading">${btn('home','back',esc(space.name),'crumb','회의 목록으로')}<span>/</span><h2>${esc(room[0])}</h2><div class="grow"></div>${membersBtn()}</div>
   <div class="dots canvas">${keysHelp()}<div class="tools"></div><div id="paper"></div><div class="timeline"></div>${peekPanel()}</div></section><aside class="conversation"></aside>`
