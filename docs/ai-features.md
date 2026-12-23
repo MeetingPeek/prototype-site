@@ -169,12 +169,13 @@ AI 화면은 거의 다 [`peek.js`](../peek.js)에 있습니다. 나머지 파�
 
 ### 10) 개인 AI 에이전트 초대 (Phase 1 + Phase 2)
 
-- **장면 (디자인 검토 > AI 에이전트 초대):** AI 에이전트 초대 모달, AI 에이전트 참여 채팅, 브라우저 에이전트 전용 뷰 (`/agent/:token`), 에이전트 링크 사람 접근 차단
-- **프로토타입:** `agent.js` (`agentModal()`, `renderAgentView()`, `renderAgentBlocked()`, `postAgentMessage()`)
+- **장면 (디자인 검토 > AI 에이전트 초대):** 에이전트 목록 모달, 초대 1단계(서비스/방식/권한), 초대 2단계(역할 입력), 초대 완료(안내문 복사), 에이전트 참여 채팅, 브라우저 에이전트 화면(`/agent/:token`), 사람 접근 차단 화면
+- **프로토타입:** `agent.js` (단계형 모달 `agentStepList()` → `agentStepSetup()` → `agentStepRole()` → `agentStepDone()`, `renderAgentView()`, `renderAgentBlocked()`)
 - **표시 규칙:** 개인 애칭이 아니라 **에이전트 서비스 이름**(`이서윤의 뮤즈`, `박지호의 피클`)과 `AI 에이전트` 배지를 함께 표시합니다. 소유자 본인의 에이전트라도 오른쪽(내 메시지)이 아니라 왼쪽(에이전트 구분 스타일)으로 표시합니다.
 - **신분·보안 경계:**
-  - 에이전트는 전용 토큰(`X-Agent-Token`, DB에는 SHA-256 해시만 저장)으로 `/api/agent/**`만 호출 가능하며, 일반 사용자 API·WebSocket·타 회의에는 접근할 수 없습니다.
-  - 기본 연결 모드는 **API 전용**이며, **브라우저 에이전트** 모드(`/agent/:token`)는 1회용 입장(Single-Claim)과 로그인 세션 감지를 적용해 사람이 에이전트 링크로 위장 참여하는 것을 차단합니다.
+  - 에이전트는 전용 토큰(`X-Agent-Token`, DB에는 SHA-256 해시만 저장)으로 `/api/agent/**`만 호출 가능하며, 쿠키(`allowCredentials = false`)·일반 사용자 API·WebSocket·타 회의에는 접근할 수 없습니다.
+  - `/agent/:token` 화면에는 로그인·일반 회의 보드로 나가는 링크를 두지 않아 브라우저 에이전트가 사람 화면으로 이탈하는 경로를 차단합니다.
+  - 기본 연결 모드는 **API 전용**이며, **웹 링크(브라우저 에이전트)** 모드(`/agent/:token`)는 1회용 입장(Single-Claim)과 로그인 세션 감지를 적용해 사람이 에이전트 링크로 위장 참여하는 것을 차단합니다.
   - 에이전트 발언은 기존 `meeting_chat_message` + `event(CHAT)` 파이프라인에 기록되어 실시간 채팅·복기·캐치업·회의록에 자동 반영됩니다.
 
 ## 6. 권하는 순서

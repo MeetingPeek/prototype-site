@@ -61,7 +61,7 @@ const review = (() => {
     if(key==='noFriends')emptyFriends.length=0
     friends=key==='noFriends'?emptyFriends:regularFriends
     space=spaces[key==='noRooms'?1:0]
-    const target={loginError:'login',search:'friends',history:'room',noFriends:'friends',noRooms:'home',blank:'room',replay:'room',agentInvite:'room',agentChat:'room'}[key]||(/^bot/.test(key)?'common':key==='listMissed'?'home':ai?'room':key)
+    const target={loginError:'login',search:'friends',history:'room',noFriends:'friends',noRooms:'home',blank:'room',replay:'room',agentList:'room',agentInvite:'room',agentRole:'room',agentDone:'room',agentChat:'room'}[key]||(/^bot/.test(key)?'common':key==='listMissed'?'home':ai?'room':key)
     go(target,target==='room'?demoRooms[key==='blank'?2:key==='replay'?1:0]:null)
     if(key==='search'){$('#friend-search').value='윤하';searchFriends('윤하')}
     if(key==='loginError'){$('#login [name=userid]').value='seoyun';formError($('#login'),'아이디 또는 비밀번호가 맞지 않아요.',['userid','password'])}

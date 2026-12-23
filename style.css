@@ -510,41 +510,36 @@ dialog textarea{flex:1;min-width:0;border:0;outline:0;resize:vertical;font:inher
 @media(max-width:740px){.item [data-a^="minutes"] svg{display:none}.item .small{padding:4px 7px;font-size:12px}.item{gap:4px}}
 
 /* 개인 AI 에이전트 초대 및 참여 */
-.agent-trigger{gap:6px;white-space:nowrap;border-color:var(--ink);background:#eefaf3;padding:5px 11px;font-size:13px}
-.agent-trigger:hover{background:#dcf5e6}
+.agent-trigger{gap:6px;white-space:nowrap;border-color:var(--line-strong);background:white;padding:5px 10px;font-size:13px}
+.agent-trigger:hover{border-color:var(--ink)}
 .agent-trigger svg{width:16px;height:16px}
-.agent-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#1f9a5a;color:white;font-size:11px;font-weight:800}
-dialog:has(.agent-modal){width:min(95%,560px);max-height:90dvh;overflow:auto}
-.agent-modal{display:grid;gap:12px}
-.agent-guard-note{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;background:#eef7ff;border:1px solid #b8dcfa;font-size:13px;line-height:1.5;word-break:keep-all}
-.agent-guard-note svg{width:18px;height:18px;margin-top:2px;color:#1e62a8}
-.agent-form{display:grid;gap:10px;margin:0;padding:14px;border:1px solid var(--line-strong);border-radius:14px;background:var(--subtle)}
-.agent-field{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--ink)}
-.agent-field small{font-weight:500}
-.agent-field select,.agent-field textarea,.agent-field input{width:100%;font:inherit;font-weight:500;padding:8px 10px;border:1px solid var(--line-strong);border-radius:10px;background:white;color:var(--ink)}
-.agent-service-chips{display:flex;flex-wrap:wrap;gap:6px}
-.agent-service-chips .selected-chip{background:var(--sun);border:var(--edge)}
-.agent-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.agent-option{display:grid;gap:3px;align-content:start;justify-items:start;text-align:left;padding:10px;border:1px solid var(--line-strong);border-radius:12px;background:white}
-.agent-option b{font-size:13px}
-.agent-option small{line-height:1.4;word-break:keep-all}
-.agent-option.selected-opt{border:var(--edge);background:#fff8db;box-shadow:2px 2px var(--ink)}
-.agent-row-2col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.agent-issued{display:grid;gap:8px;padding:12px;border:var(--edge);border-radius:14px;background:#f3fcf7;box-shadow:var(--shadow)}
-.agent-issued .row{margin:0}
-.agent-issued .hint{margin:0;padding:0;text-align:left;font-size:12px}
-.agent-prompt-box{width:100%;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;padding:10px;border:1px solid #b5dcc6;border-radius:10px;background:white;color:var(--ink);resize:vertical}
-.agent-list-head{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
-.agent-list-head h4{margin:0;font-size:14px}
-.agent-list{display:grid;gap:6px}
+.agent-count{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#1f9a5a;color:white;font-size:11px;font-weight:800}
+dialog:has(.agent-step){width:min(94%,420px)}
+.step-tag{margin-left:6px;font-weight:600;color:var(--muted)}
+.agent-step{display:grid;gap:16px;margin:0;padding:0;border:0;background:transparent}
+.agent-empty{margin:12px 0;text-align:center;color:var(--muted);font-size:14px}
+.agent-list{display:grid;gap:8px}
 .agent-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:white}
-.agent-row.revoked{opacity:.55;background:var(--subtle)}
-.agent-row-top{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:14px}
-.agent-chip{display:inline-flex;align-items:center;padding:1px 7px;border-radius:8px;font-size:11px;font-weight:700;background:var(--hover);color:var(--muted)}
-.agent-chip.api{background:#e7f3ff;color:#1b5da3}
-.agent-chip.browser{background:#eefaf3;color:#177444}
+.agent-row .grow{display:grid;gap:1px}
 .agent-meta.online{color:#1f9a5a;font-weight:600}
-.agent-meta.pending{color:#b07300;font-weight:600}
+.agent-field{display:grid;gap:8px;font-size:13px;font-weight:700}
+.agent-field>span small{font-weight:500;margin-left:4px}
+.agent-field input,.agent-field textarea{width:100%;font:inherit;font-weight:500;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:white;color:var(--ink)}
+.agent-field input:focus,.agent-field textarea:focus{outline:0;border-color:var(--ink)}
+.agent-chips{display:flex;flex-wrap:wrap;gap:6px}
+.agent-chips .selected-chip{background:var(--sun);border:var(--edge)}
+.agent-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--hover)}
+.agent-seg button{padding:7px 8px;border:0;border-radius:9px;font-size:13px;color:var(--muted)}
+.agent-seg button:hover{transform:none;color:var(--ink)}
+.agent-seg button.active{background:white;border:1px solid var(--ink);color:var(--ink);padding:7px 8px}
+.agent-sub{margin:0;font-size:13px;color:var(--muted)}
+.agent-sub b{color:var(--ink)}
+.agent-guide-hint{margin:-8px 0 0;font-size:13px;color:var(--muted);word-break:keep-all}
+.agent-prompt-box{width:100%;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;padding:10px 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--subtle);color:var(--ink);resize:none}
+.agent-foot{display:flex;gap:8px;margin-top:4px}
+.agent-foot>button{flex:1}
+.agent-foot.split-foot>button:first-child{flex:0 0 auto;min-width:92px}
+dialog .agent-foot .outline{margin-bottom:0}
 .danger-btn{color:#c62f3a;border-color:#efb8be}
 .danger-btn:hover{border-color:#c62f3a;background:#fff5f6}
 /* 회의 채팅 내 에이전트 발언 구분 */
@@ -553,42 +548,29 @@ dialog:has(.agent-modal){width:min(95%,560px);max-height:90dvh;overflow:auto}
 .agent-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:6px;background:var(--mint);border:1px solid var(--ink);font-size:10px;font-weight:800;vertical-align:1px}
 .msg.agent-msg .bubble{background:#eefaf3;border:1.5px solid #2b8a5b}
 .msg.agent-msg .bubble:hover,.msg.agent-msg .bubble.focus{background:#fff0ae;border-color:var(--ink)}
-/* Phase 2: 브라우저 에이전트 전용 경량 뷰 (/agent/:token) */
-.agent-standalone{height:auto;min-height:100dvh;display:flex;flex-direction:column;gap:16px;padding:20px clamp(14px,3vw,36px) 32px;background:var(--paper)}
-.agent-top-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;height:auto;padding:16px 20px;border:var(--edge);border-radius:18px;background:white;box-shadow:var(--shadow)}
-.agent-top-left{display:grid;gap:4px}
-.agent-top-left strong{font-size:20px}
-.agent-top-actions{display:flex;gap:8px;flex-wrap:wrap}
-.agent-pill{display:inline-flex;align-items:center;gap:6px;width:fit-content;padding:3px 10px;border-radius:999px;background:var(--mint);border:1.5px solid var(--ink);font-size:12px;font-weight:800}
-.agent-pill svg{width:15px;height:15px}
-.agent-notice-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:#eef7ff;border:1px solid #b8dcfa;font-size:13px}
-.agent-notice-bar svg{width:17px;height:17px;color:#1e62a8}
-.agent-grid{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:16px;align-items:start}
-.agent-card{display:flex;flex-direction:column;gap:12px;padding:18px;border:1.5px solid var(--line-strong);border-radius:16px;background:white}
-.agent-card-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}
-.agent-card .hint{text-align:left;padding:0;margin:0}
-.agent-canvas-list{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px}
-.agent-el-type{display:inline-block;padding:1px 6px;margin-right:4px;border-radius:6px;background:var(--sun);font-size:11px;font-weight:800}
-.agent-scope-box{padding:12px;border-radius:12px;background:var(--subtle);font-size:13px}
-.agent-scope-box h3{font-size:13px;margin-bottom:6px}
-.agent-scope-box ul{margin:0;padding-left:18px;display:grid;gap:4px;color:var(--muted)}
-.agent-chat-log{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:46dvh;overflow:auto}
-.agent-chat-item{padding:10px 12px;border-radius:12px;background:#f5f7fa;border:1px solid var(--line)}
-.agent-chat-item.is-agent{background:#eefaf3;border-color:#98d9b7}
-.agent-chat-meta{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:4px}
+/* Phase 2: 브라우저 에이전트 전용 화면 (/agent/:token) */
+.agent-standalone{height:auto;min-height:100dvh;max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding:24px 18px 36px}
+.agent-top-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;height:auto;padding:14px 18px;border:1px solid var(--line-strong);border-radius:16px;background:white}
+.agent-top-left{display:grid;gap:2px}
+.agent-top-left strong{font-size:18px}
+.agent-grid{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start}
+.agent-card{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:white}
+.agent-card h2{font-size:15px}
+.agent-canvas-list{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;color:var(--ink)}
+.agent-chat-log{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:50dvh;overflow:auto}
+.agent-chat-item{padding:10px 12px;border-radius:12px;background:#f5f7fa}
+.agent-chat-item.is-agent{background:#eefaf3;border:1px solid #98d9b7}
+.agent-chat-meta{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:3px}
 .agent-chat-meta time{margin-left:auto;font-size:12px;color:var(--muted)}
 .agent-chat-item p{font-size:14px;line-height:1.55;word-break:keep-all}
-.agent-composer{display:grid;gap:8px;margin:0;padding:12px;border:var(--edge);border-radius:14px;background:#fffdf7}
-.agent-composer label{font-size:13px}
-.agent-composer textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line-strong);border-radius:10px;resize:vertical}
-.agent-composer .row{margin:0}
-.agent-readonly-msg{padding:12px;border-radius:12px;background:var(--subtle);color:var(--muted);font-size:13px;text-align:center}
+.agent-composer{display:grid;gap:8px;margin:0;padding:10px;border:1px solid var(--line-strong);border-radius:12px;background:white}
+.agent-composer label{font-size:12px;font-weight:700;color:var(--muted)}
+.agent-composer textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+.agent-composer button{justify-self:end}
 /* 사람 접근 차단 화면 */
-.agent-blocked{width:min(94%,460px);text-align:center}
-.agent-blocked-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:#ffe7ea;border:var(--edge);color:#c62f3a}
-.agent-blocked-icon svg{width:30px;height:30px}
+.agent-blocked{width:min(94%,400px);text-align:center}
+.agent-blocked-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#ffe7ea;border:var(--edge);color:#c62f3a}
+.agent-blocked-icon svg{width:26px;height:26px}
 .agent-blocked p{font-size:14px;line-height:1.65;color:var(--muted);word-break:keep-all}
-.agent-blocked-detail{width:100%;display:grid;gap:3px;padding:10px 12px;border-radius:12px;background:var(--subtle);border:1px solid var(--line-strong);font-size:12px}
-.agent-blocked-detail b{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#c62f3a}
-.agent-blocked .primary,.agent-blocked .outline{width:100%}
-@media(max-width:860px){.agent-grid{grid-template-columns:1fr}.agent-mode-grid,.agent-row-2col{grid-template-columns:1fr}}
+.agent-blocked .primary{width:100%}
+@media(max-width:760px){.agent-grid{grid-template-columns:1fr}}

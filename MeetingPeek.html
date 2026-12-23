@@ -515,41 +515,36 @@ dialog textarea{flex:1;min-width:0;border:0;outline:0;resize:vertical;font:inher
 @media(max-width:740px){.item [data-a^="minutes"] svg{display:none}.item .small{padding:4px 7px;font-size:12px}.item{gap:4px}}
 
 /* 개인 AI 에이전트 초대 및 참여 */
-.agent-trigger{gap:6px;white-space:nowrap;border-color:var(--ink);background:#eefaf3;padding:5px 11px;font-size:13px}
-.agent-trigger:hover{background:#dcf5e6}
+.agent-trigger{gap:6px;white-space:nowrap;border-color:var(--line-strong);background:white;padding:5px 10px;font-size:13px}
+.agent-trigger:hover{border-color:var(--ink)}
 .agent-trigger svg{width:16px;height:16px}
-.agent-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#1f9a5a;color:white;font-size:11px;font-weight:800}
-dialog:has(.agent-modal){width:min(95%,560px);max-height:90dvh;overflow:auto}
-.agent-modal{display:grid;gap:12px}
-.agent-guard-note{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;background:#eef7ff;border:1px solid #b8dcfa;font-size:13px;line-height:1.5;word-break:keep-all}
-.agent-guard-note svg{width:18px;height:18px;margin-top:2px;color:#1e62a8}
-.agent-form{display:grid;gap:10px;margin:0;padding:14px;border:1px solid var(--line-strong);border-radius:14px;background:var(--subtle)}
-.agent-field{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--ink)}
-.agent-field small{font-weight:500}
-.agent-field select,.agent-field textarea,.agent-field input{width:100%;font:inherit;font-weight:500;padding:8px 10px;border:1px solid var(--line-strong);border-radius:10px;background:white;color:var(--ink)}
-.agent-service-chips{display:flex;flex-wrap:wrap;gap:6px}
-.agent-service-chips .selected-chip{background:var(--sun);border:var(--edge)}
-.agent-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.agent-option{display:grid;gap:3px;align-content:start;justify-items:start;text-align:left;padding:10px;border:1px solid var(--line-strong);border-radius:12px;background:white}
-.agent-option b{font-size:13px}
-.agent-option small{line-height:1.4;word-break:keep-all}
-.agent-option.selected-opt{border:var(--edge);background:#fff8db;box-shadow:2px 2px var(--ink)}
-.agent-row-2col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.agent-issued{display:grid;gap:8px;padding:12px;border:var(--edge);border-radius:14px;background:#f3fcf7;box-shadow:var(--shadow)}
-.agent-issued .row{margin:0}
-.agent-issued .hint{margin:0;padding:0;text-align:left;font-size:12px}
-.agent-prompt-box{width:100%;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;padding:10px;border:1px solid #b5dcc6;border-radius:10px;background:white;color:var(--ink);resize:vertical}
-.agent-list-head{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
-.agent-list-head h4{margin:0;font-size:14px}
-.agent-list{display:grid;gap:6px}
+.agent-count{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#1f9a5a;color:white;font-size:11px;font-weight:800}
+dialog:has(.agent-step){width:min(94%,420px)}
+.step-tag{margin-left:6px;font-weight:600;color:var(--muted)}
+.agent-step{display:grid;gap:16px;margin:0;padding:0;border:0;background:transparent}
+.agent-empty{margin:12px 0;text-align:center;color:var(--muted);font-size:14px}
+.agent-list{display:grid;gap:8px}
 .agent-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:white}
-.agent-row.revoked{opacity:.55;background:var(--subtle)}
-.agent-row-top{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:14px}
-.agent-chip{display:inline-flex;align-items:center;padding:1px 7px;border-radius:8px;font-size:11px;font-weight:700;background:var(--hover);color:var(--muted)}
-.agent-chip.api{background:#e7f3ff;color:#1b5da3}
-.agent-chip.browser{background:#eefaf3;color:#177444}
+.agent-row .grow{display:grid;gap:1px}
 .agent-meta.online{color:#1f9a5a;font-weight:600}
-.agent-meta.pending{color:#b07300;font-weight:600}
+.agent-field{display:grid;gap:8px;font-size:13px;font-weight:700}
+.agent-field>span small{font-weight:500;margin-left:4px}
+.agent-field input,.agent-field textarea{width:100%;font:inherit;font-weight:500;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:white;color:var(--ink)}
+.agent-field input:focus,.agent-field textarea:focus{outline:0;border-color:var(--ink)}
+.agent-chips{display:flex;flex-wrap:wrap;gap:6px}
+.agent-chips .selected-chip{background:var(--sun);border:var(--edge)}
+.agent-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--hover)}
+.agent-seg button{padding:7px 8px;border:0;border-radius:9px;font-size:13px;color:var(--muted)}
+.agent-seg button:hover{transform:none;color:var(--ink)}
+.agent-seg button.active{background:white;border:1px solid var(--ink);color:var(--ink);padding:7px 8px}
+.agent-sub{margin:0;font-size:13px;color:var(--muted)}
+.agent-sub b{color:var(--ink)}
+.agent-guide-hint{margin:-8px 0 0;font-size:13px;color:var(--muted);word-break:keep-all}
+.agent-prompt-box{width:100%;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;padding:10px 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--subtle);color:var(--ink);resize:none}
+.agent-foot{display:flex;gap:8px;margin-top:4px}
+.agent-foot>button{flex:1}
+.agent-foot.split-foot>button:first-child{flex:0 0 auto;min-width:92px}
+dialog .agent-foot .outline{margin-bottom:0}
 .danger-btn{color:#c62f3a;border-color:#efb8be}
 .danger-btn:hover{border-color:#c62f3a;background:#fff5f6}
 /* 회의 채팅 내 에이전트 발언 구분 */
@@ -558,45 +553,32 @@ dialog:has(.agent-modal){width:min(95%,560px);max-height:90dvh;overflow:auto}
 .agent-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:6px;background:var(--mint);border:1px solid var(--ink);font-size:10px;font-weight:800;vertical-align:1px}
 .msg.agent-msg .bubble{background:#eefaf3;border:1.5px solid #2b8a5b}
 .msg.agent-msg .bubble:hover,.msg.agent-msg .bubble.focus{background:#fff0ae;border-color:var(--ink)}
-/* Phase 2: 브라우저 에이전트 전용 경량 뷰 (/agent/:token) */
-.agent-standalone{height:auto;min-height:100dvh;display:flex;flex-direction:column;gap:16px;padding:20px clamp(14px,3vw,36px) 32px;background:var(--paper)}
-.agent-top-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;height:auto;padding:16px 20px;border:var(--edge);border-radius:18px;background:white;box-shadow:var(--shadow)}
-.agent-top-left{display:grid;gap:4px}
-.agent-top-left strong{font-size:20px}
-.agent-top-actions{display:flex;gap:8px;flex-wrap:wrap}
-.agent-pill{display:inline-flex;align-items:center;gap:6px;width:fit-content;padding:3px 10px;border-radius:999px;background:var(--mint);border:1.5px solid var(--ink);font-size:12px;font-weight:800}
-.agent-pill svg{width:15px;height:15px}
-.agent-notice-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:#eef7ff;border:1px solid #b8dcfa;font-size:13px}
-.agent-notice-bar svg{width:17px;height:17px;color:#1e62a8}
-.agent-grid{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:16px;align-items:start}
-.agent-card{display:flex;flex-direction:column;gap:12px;padding:18px;border:1.5px solid var(--line-strong);border-radius:16px;background:white}
-.agent-card-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}
-.agent-card .hint{text-align:left;padding:0;margin:0}
-.agent-canvas-list{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px}
-.agent-el-type{display:inline-block;padding:1px 6px;margin-right:4px;border-radius:6px;background:var(--sun);font-size:11px;font-weight:800}
-.agent-scope-box{padding:12px;border-radius:12px;background:var(--subtle);font-size:13px}
-.agent-scope-box h3{font-size:13px;margin-bottom:6px}
-.agent-scope-box ul{margin:0;padding-left:18px;display:grid;gap:4px;color:var(--muted)}
-.agent-chat-log{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:46dvh;overflow:auto}
-.agent-chat-item{padding:10px 12px;border-radius:12px;background:#f5f7fa;border:1px solid var(--line)}
-.agent-chat-item.is-agent{background:#eefaf3;border-color:#98d9b7}
-.agent-chat-meta{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:4px}
+/* Phase 2: 브라우저 에이전트 전용 화면 (/agent/:token) */
+.agent-standalone{height:auto;min-height:100dvh;max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding:24px 18px 36px}
+.agent-top-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;height:auto;padding:14px 18px;border:1px solid var(--line-strong);border-radius:16px;background:white}
+.agent-top-left{display:grid;gap:2px}
+.agent-top-left strong{font-size:18px}
+.agent-grid{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start}
+.agent-card{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:white}
+.agent-card h2{font-size:15px}
+.agent-canvas-list{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;color:var(--ink)}
+.agent-chat-log{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:50dvh;overflow:auto}
+.agent-chat-item{padding:10px 12px;border-radius:12px;background:#f5f7fa}
+.agent-chat-item.is-agent{background:#eefaf3;border:1px solid #98d9b7}
+.agent-chat-meta{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:3px}
 .agent-chat-meta time{margin-left:auto;font-size:12px;color:var(--muted)}
 .agent-chat-item p{font-size:14px;line-height:1.55;word-break:keep-all}
-.agent-composer{display:grid;gap:8px;margin:0;padding:12px;border:var(--edge);border-radius:14px;background:#fffdf7}
-.agent-composer label{font-size:13px}
-.agent-composer textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line-strong);border-radius:10px;resize:vertical}
-.agent-composer .row{margin:0}
-.agent-readonly-msg{padding:12px;border-radius:12px;background:var(--subtle);color:var(--muted);font-size:13px;text-align:center}
+.agent-composer{display:grid;gap:8px;margin:0;padding:10px;border:1px solid var(--line-strong);border-radius:12px;background:white}
+.agent-composer label{font-size:12px;font-weight:700;color:var(--muted)}
+.agent-composer textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+.agent-composer button{justify-self:end}
 /* 사람 접근 차단 화면 */
-.agent-blocked{width:min(94%,460px);text-align:center}
-.agent-blocked-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:#ffe7ea;border:var(--edge);color:#c62f3a}
-.agent-blocked-icon svg{width:30px;height:30px}
+.agent-blocked{width:min(94%,400px);text-align:center}
+.agent-blocked-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#ffe7ea;border:var(--edge);color:#c62f3a}
+.agent-blocked-icon svg{width:26px;height:26px}
 .agent-blocked p{font-size:14px;line-height:1.65;color:var(--muted);word-break:keep-all}
-.agent-blocked-detail{width:100%;display:grid;gap:3px;padding:10px 12px;border-radius:12px;background:var(--subtle);border:1px solid var(--line-strong);font-size:12px}
-.agent-blocked-detail b{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#c62f3a}
-.agent-blocked .primary,.agent-blocked .outline{width:100%}
-@media(max-width:860px){.agent-grid{grid-template-columns:1fr}.agent-mode-grid,.agent-row-2col{grid-template-columns:1fr}}
+.agent-blocked .primary{width:100%}
+@media(max-width:760px){.agent-grid{grid-template-columns:1fr}}
 </style>
 <div id="app"></div>
 <dialog></dialog>
@@ -1683,158 +1665,158 @@ function peekScene(){
   return {home:'peekHome',notes:'peekNotes',minutes:'peekMinutes',board:'peekBoard',ask:last?.lost?'peekLost':last?.none?'peekNone':/왜 이렇게 됐어/.test(last?.q)?'peekWhy':'peekAsk'}[peek.view]
 }
 </script>
-<script>// 개인 AI 에이전트 초대 및 참여 프로토타입 (Phase 1 REST API + Phase 2 브라우저 에이전트 경량 뷰)
-// 서비스 이름(뮤즈, 피클 등) 기준으로 표시하며, 사람 계정과 에이전트 경계를 명확히 분리합니다.
+<script>// 개인 AI 에이전트 초대 및 참여 프로토타입 (단계형 모달 + 최소 정보)
 const agentServices=['뮤즈','피클','클로드','직접 입력']
-const agentModes={
-  api:['API 전용 (권장)','REST API와 토큰으로만 참여해요. 브라우저에서 사람이 대신 입력할 수 없어요.'],
-  browser:['브라우저 에이전트','피클처럼 웹을 조작하는 에이전트용 1회용 경량 페이지(/agent/:token)를 열어요.']
-}
-const agentPerms={
-  chat:['채팅 참여 + 캔버스 읽기','현재 보드 요약과 채팅을 읽고, 에이전트 이름으로 의견을 남겨요.'],
-  read:['읽기 전용','보드 요약과 채팅만 읽고 발언은 남기지 않아요.']
-}
+const agentModes={api:'API (뮤즈 등)',browser:'웹 링크 (피클 등)'}
+const agentPerms={chat:'채팅 참여',read:'읽기 전용'}
 
 const agentState={
+  step:'list', // 'list' | 'setup' | 'role' | 'done'
   service:'뮤즈',
   customService:'',
   mode:'api',
   perm:'chat',
-  ttl:120,
-  role:'회의 맥락과 캔버스 메모를 읽고, 누락된 예외 케이스나 일정 리스크만 짧게 제안해 줘. 최종 확정은 하지 마.',
+  role:'',
   issued:null,
-  blockedReason:'logged_in', // 'logged_in' | 'api_only'
-  activeToken:'mpa_demo_muse_9f2a8c',
-  webClaimed:false,
+  blockedReason:'logged_in',
+  activeToken:'mpa_demo_pickle_3e7b1d',
   chatScene:false,
   invites:[
     {
       id:1,owner:'이서윤',service:'뮤즈',mode:'api',perm:'chat',status:'CONNECTED',
-      role:'일정 리스크와 빠진 예외 케이스만 짧게 제안해 줘.',
-      connectedAt:'14:33',expiresIn:'1시간 52분 남음',token:'mpa_demo_muse_9f2a8c'
+      role:'누락된 예외와 일정 리스크만 짧게 제안해 줘.',
+      connectedAt:'14:33',token:'mpa_demo_muse_9f2a8c'
     },
     {
       id:2,owner:'박지호',service:'피클',mode:'browser',perm:'chat',status:'PENDING',
-      role:'논의 중인 초대 링크 만료 정책에 대해 대안을 정리해 줘.',
-      connectedAt:'',expiresIn:'5분 내 입장 필요',token:'mpa_demo_pickle_3e7b1d'
+      role:'초대 링크 만료 정책 대안을 정리해 줘.',
+      connectedAt:'',token:'mpa_demo_pickle_3e7b1d'
     }
   ]
 }
 
 const agentDisplayName=a=>`${a.owner}의 ${a.service}`
-const activeAgents=()=>agentState.invites.filter(a=>a.status!=='REVOKED'&&a.status!=='LEFT')
 const connectedAgents=()=>agentState.invites.filter(a=>a.status==='CONNECTED')
 
 function agentHeaderBtn(){
   const n=connectedAgents().length
-  return btn('ag:modal','robot',`AI 에이전트${n?`<span class="agent-count">${n}</span>`:''}`,'outline small agent-trigger',n?`AI 에이전트 초대 및 관리 (현재 ${n}개 참여 중)`:'AI 에이전트 초대 및 관리')
+  return btn('ag:open','robot',`AI 에이전트${n?`<span class="agent-count">${n}</span>`:''}`,'outline small agent-trigger',n?`AI 에이전트 (${n}개 참여 중)`:'AI 에이전트 초대 및 관리')
 }
 
 function agentPromptText(inv){
   const base='https://meetingpeek.example.com'
-  const roleLine=inv.role?`- 역할 지시: ${inv.role}\n`:''
+  const roleLine=inv.role?`\n역할: ${inv.role}`:''
   if(inv.mode==='browser'){
-    return `[MeetingPeek AI 에이전트 초대 — ${inv.service}]
-- 회의: ${room?.[0]??'첫 진입 플로우 설계'} (소유자: ${inv.owner})
-- 전용 참여 URL (1회용): ${base}/agent/${inv.token}
-- 권한: ${agentPerms[inv.perm][0]}
-${roleLine}- 규칙: 반드시 위 전용 링크로만 참여하세요. 일반 로그인 계정을 사용하지 말고, 캔버스 요약과 채팅을 읽은 뒤 역할에 맞게 발언해 주세요.`
+    return `[MeetingPeek · ${agentDisplayName(inv)}]
+회의: ${room?.[0]??'첫 진입 플로우 설계'}
+전용 링크(1회용): ${base}/agent/${inv.token}
+권한: ${agentPerms[inv.perm]}${roleLine}`
   }
-  return `[MeetingPeek AI 에이전트 초대 — ${inv.service}]
-- 회의: ${room?.[0]??'첫 진입 플로우 설계'} (소유자: ${inv.owner})
-- API 안내 문서: ${base}/api/agent/guide/${inv.token}
-- 인증 헤더: X-Agent-Token: ${inv.token}
-- 주요 엔드포인트:
-  1) POST ${base}/api/agent/join (최초 1회 입장 · 회의/캔버스 요약 + 최근 채팅 수신)
-  2) GET  ${base}/api/agent/events?after={seq} (새 채팅·캔버스 변경 폴링)
-  3) POST ${base}/api/agent/messages (발언 등록, 최대 2,000자)
-  4) POST ${base}/api/agent/leave (참여 종료)
-- 권한: ${agentPerms[inv.perm][0]}
-${roleLine}- 규칙: 위 전용 토큰은 이 회의 1개와 ${inv.owner}의 ${inv.service} 신분에만 고정되어 있습니다.`
+  return `[MeetingPeek · ${agentDisplayName(inv)}]
+회의: ${room?.[0]??'첫 진입 플로우 설계'}
+안내 문서: ${base}/api/agent/guide/${inv.token}
+토큰 헤더: X-Agent-Token: ${inv.token}
+권한: ${agentPerms[inv.perm]}${roleLine}`
 }
 
-function syncAgentForm(){
-  if(!$('#agent-issue-form'))return
-  if($('#agent-custom-svc'))agentState.customService=$('#agent-custom-svc').value
-  if($('#agent-perm'))agentState.perm=$('#agent-perm').value
-  if($('#agent-ttl'))agentState.ttl=+$('#agent-ttl').value
-  if($('#agent-role'))agentState.role=$('#agent-role').value
+function syncAgentInputs(){
+  const c=$('#agent-custom-svc'), r=$('#agent-role')
+  if(c)agentState.customService=c.value
+  if(r)agentState.role=r.value
 }
 
 function agentModal(){
   if(dialog.open)dialog.close()
-  const list=agentState.invites.map(inv=>{
-    const canRevoke=inv.status!=='REVOKED'&&inv.status!=='LEFT'&&(inv.owner===me||space.owner===me)
-    const statusLabel={CONNECTED:`참여 중 · ${inv.connectedAt} 연결`,PENDING:`입장 대기 · ${inv.expiresIn}`,REVOKED:'연결 끊김',LEFT:'참여 종료'}[inv.status]
-    const statusCls=inv.status==='CONNECTED'?'online':inv.status==='PENDING'?'pending':'revoked'
-    return `<div class="agent-row ${statusCls}">
+  if(agentState.step==='setup')return agentStepSetup()
+  if(agentState.step==='role')return agentStepRole()
+  if(agentState.step==='done'&&agentState.issued)return agentStepDone()
+  return agentStepList()
+}
+
+function agentStepList(){
+  const rows=agentState.invites.filter(a=>a.status!=='REVOKED'&&a.status!=='LEFT').map(inv=>{
+    const canRevoke=inv.owner===me||space.owner===me
+    const meta=`${inv.mode==='api'?'API':'웹 링크'} · ${inv.status==='CONNECTED'?`${inv.connectedAt}부터 참여 중`:'입장 대기'}`
+    return `<div class="agent-row">
       <i class="avatar agent-avatar" aria-hidden="true">${icon('robot')}</i>
       <div class="grow">
-        <div class="agent-row-top"><b>${esc(agentDisplayName(inv))}</b><span class="agent-chip ${inv.mode}">${inv.mode==='api'?'API 전용':'브라우저'}</span><span class="agent-chip">${inv.perm==='chat'?'채팅+읽기':'읽기 전용'}</span></div>
-        <small class="agent-meta ${statusCls}">${statusLabel}</small>
+        <b>${esc(agentDisplayName(inv))}</b>
+        <small class="agent-meta ${inv.status==='CONNECTED'?'online':''}">${meta}</small>
       </div>
-      ${canRevoke?btn('ag:revoke:'+inv.id,'','연결 끊기','outline small danger-btn',agentDisplayName(inv)+' 연결 끊기'):''}
+      ${canRevoke?btn('ag:revoke:'+inv.id,'','연결 끊기','outline small danger-btn'):''}
     </div>`
   }).join('')
-
-  const issuedHtml=agentState.issued?(()=>{
-    const inv=agentState.issued
-    return `<div class="agent-issued" role="status">
-      <div class="row"><b>${esc(agentDisplayName(inv))} 초대 준비됨</b><span class="agent-chip ${inv.mode}">${inv.mode==='api'?'API 전용':'브라우저'}</span></div>
-      <p class="hint">토큰 평문은 지금 한 번만 보여요. 아래 안내문을 ${esc(inv.service)} 채팅창에 그대로 붙여넣으세요.</p>
-      <textarea readonly rows="6" class="agent-prompt-box" aria-label="에이전트 전달 안내문">${esc(agentPromptText(inv))}</textarea>
-      <div class="peek-actions">
-        ${btn('ag:copy','check','안내문 전체 복사','primary small')}
-        ${btn('ag:sim:'+inv.id,'chat','발언 시연 보기','outline small')}
-        ${inv.mode==='browser'?btn('ag:openweb:'+inv.id,'board','에이전트 화면 보기','outline small'):btn('ag:openblocked:api_only','shield','브라우저 차단 화면 보기','outline small')}
-      </div>
-    </div>`
-  })():''
-
-  const serviceVal=agentState.service
-  modal('AI 에이전트 초대 및 관리',`<div class="agent-modal">
-    <div class="agent-guard-note">${icon('shield')}<span>에이전트는 <b>${esc(me)}의 에이전트</b> 신분으로만 참여하며, 일반 사용자 기능·타 회의에 접근할 수 없어요.</span></div>
-    <form id="agent-issue-form" class="agent-form">
-      <div class="agent-field">
-        <label>에이전트 서비스</label>
-        <div class="agent-service-chips" role="radiogroup" aria-label="에이전트 서비스 선택">
-          ${agentServices.map(s=>`<button type="button" data-a="ag:svc:${s}" class="outline small ${serviceVal===s?'selected-chip':''}" aria-pressed="${serviceVal===s}">${esc(s)}</button>`).join('')}
-        </div>
-        ${serviceVal==='직접 입력'?`<input id="agent-custom-svc" maxlength="20" placeholder="예: 닷츠, 퍼플렉시티" value="${esc(agentState.customService)}" required>`:''}
-      </div>
-      <div class="agent-field">
-        <label>연결 방식 <small>사람 위장 방지 정책</small></label>
-        <div class="agent-mode-grid">
-          ${Object.entries(agentModes).map(([k,[t,d]])=>`<button type="button" data-a="ag:mode:${k}" class="agent-option ${agentState.mode===k?'selected-opt':''}" aria-pressed="${agentState.mode===k}"><b>${t}</b><small>${d}</small></button>`).join('')}
-        </div>
-      </div>
-      <div class="agent-row-2col">
-        <label class="agent-field">권한
-          <select id="agent-perm">${Object.entries(agentPerms).map(([k,[t]])=>`<option value="${k}" ${agentState.perm===k?'selected':''}>${t}</option>`).join('')}</select>
-        </label>
-        <label class="agent-field">유효 시간
-          <select id="agent-ttl">${[[60,'1시간'],[120,'2시간 (기본)'],[360,'6시간']].map(([v,t])=>`<option value="${v}" ${agentState.ttl===v?'selected':''}>${t}</option>`).join('')}</select>
-        </label>
-      </div>
-      <label class="agent-field">역할 지시문 <small>초대 시 에이전트에게 전달</small>
-        <textarea id="agent-role" rows="2" maxlength="300" placeholder="예: 누락된 예외 사항만 제안하고 최종 확정은 하지 마.">${esc(agentState.role)}</textarea>
-      </label>
-      <div class="peek-actions">
-        <button type="submit" class="primary small">${icon('plus')}일회용 초대 만들기</button>
-        ${btn('ag:openweb:2','board','브라우저 에이전트 화면 (데모)','outline small')}
-        ${btn('ag:openblocked:logged_in','shield','사람 접근 차단 화면 (데모)','outline small')}
-      </div>
-    </form>
-    ${issuedHtml}
-    <div class="agent-list-head"><h4>이 회의의 AI 에이전트 <small>${activeAgents().length}</small></h4><small>소유자 또는 방장이 즉시 차단 가능</small></div>
-    <div class="agent-list">${list||'<p class="hint">아직 초대된 AI 에이전트가 없어요.</p>'}</div>
+  modal('AI 에이전트',`<div class="agent-step">
+    ${rows?`<div class="agent-list">${rows}</div>`:'<p class="agent-empty">참여 중인 AI 에이전트가 없어요.</p>'}
+    <div class="agent-foot">${btn('ag:step:setup','plus','에이전트 초대','primary')}</div>
   </div>`)
+  review.sync()
+}
+
+function agentStepSetup(){
+  const svc=agentState.service
+  modal('에이전트 초대 <small class="step-tag">1 / 2</small>',`<div class="agent-step">
+    <div class="agent-field">
+      <span>서비스</span>
+      <div class="agent-chips" role="radiogroup" aria-label="에이전트 서비스">
+        ${agentServices.map(s=>`<button type="button" data-a="ag:svc:${s}" class="outline small ${svc===s?'selected-chip':''}" aria-pressed="${svc===s}">${esc(s)}</button>`).join('')}
+      </div>
+      ${svc==='직접 입력'?`<input id="agent-custom-svc" maxlength="20" placeholder="서비스 이름 (예: 닷츠)" value="${esc(agentState.customService)}">`:''}
+    </div>
+    <div class="agent-field">
+      <span>연결 방식</span>
+      <div class="agent-seg" role="radiogroup" aria-label="연결 방식">
+        ${Object.entries(agentModes).map(([k,t])=>`<button type="button" data-a="ag:mode:${k}" class="${agentState.mode===k?'active':''}" aria-pressed="${agentState.mode===k}">${t}</button>`).join('')}
+      </div>
+    </div>
+    <div class="agent-field">
+      <span>권한</span>
+      <div class="agent-seg" role="radiogroup" aria-label="권한">
+        ${Object.entries(agentPerms).map(([k,t])=>`<button type="button" data-a="ag:perm:${k}" class="${agentState.perm===k?'active':''}" aria-pressed="${agentState.perm===k}">${t}</button>`).join('')}
+      </div>
+    </div>
+    <div class="agent-foot split-foot">
+      ${btn('ag:step:list','','이전','outline')}
+      ${btn('ag:next','','다음','primary')}
+    </div>
+  </div>`)
+  review.sync()
+}
+
+function agentStepRole(){
+  const svc=agentState.service==='직접 입력'?agentState.customService:agentState.service
+  modal('역할 정하기 <small class="step-tag">2 / 2</small>',`<form id="agent-role-form" class="agent-step">
+    <p class="agent-sub">${esc(me)}의 ${esc(svc)} · ${agentModes[agentState.mode].split(' ')[0]} · ${agentPerms[agentState.perm]}</p>
+    <label class="agent-field">
+      <span>역할 지시 <small>선택</small></span>
+      <textarea id="agent-role" rows="3" maxlength="300" placeholder="예: 누락된 예외와 일정 리스크만 짧게 제안해 줘.">${esc(agentState.role)}</textarea>
+    </label>
+    <div class="agent-foot split-foot">
+      ${btn('ag:step:setup','','이전','outline')}
+      <button type="submit" class="primary">초대 만들기</button>
+    </div>
+  </form>`)
+  $('#agent-role')?.focus()
+  review.sync()
+}
+
+function agentStepDone(){
+  const inv=agentState.issued
+  modal('초대가 준비됐어요',`<div class="agent-step">
+    <p class="agent-sub"><b>${esc(agentDisplayName(inv))}</b> · ${inv.mode==='api'?'API · 2시간 유효':'1회용 웹 링크 · 5분 내 입장'}</p>
+    <p class="agent-guide-hint">아래 안내문을 ${esc(inv.service)} 채팅창에 그대로 붙여넣으세요.</p>
+    <textarea readonly rows="5" class="agent-prompt-box" aria-label="에이전트 전달 안내문">${esc(agentPromptText(inv))}</textarea>
+    <div class="agent-foot split-foot">
+      ${btn('ag:step:list','','목록으로','outline')}
+      ${btn('ag:copy','check','안내문 복사','primary')}
+    </div>
+  </div>`)
+  review.sync()
 }
 
 function postAgentMessage(inv,text){
   if(!room)return
-  const time=now()
-  const label=agentDisplayName(inv)
+  const time=now(), label=agentDisplayName(inv)
   const m=[label,time,text]
   m.agent={inviteId:inv.id,owner:inv.owner,service:inv.service,mode:inv.mode}
   room[3].push(m)
@@ -1848,7 +1830,7 @@ function seedAgentDemoChat(){
   const r=samples[0]
   if(r[3].some(m=>m.agent))return
   const muse=agentState.invites[0]
-  const m=[agentDisplayName(muse),'14:33','캔버스 메모(구글 로그인 → 친구 목록 → 워크스페이스)와 대화를 확인했어요. 초대 링크 만료 시간은 기본 24시간으로 두고, 링크로 들어온 비친구 멤버도 바로 확인할 수 있게 안내 문구를 넣는 방안을 제안합니다.']
+  const m=[agentDisplayName(muse),'14:33','보드 메모와 대화를 확인했어요. 초대 링크 만료 시간은 기본 24시간으로 두고, 만료 시 재발급 안내를 띄우는 방안을 제안합니다.']
   m.agent={inviteId:muse.id,owner:muse.owner,service:muse.service,mode:'api'}
   r[3].push(m)
   record(r,'채팅','14:33',r[2],r[3].length-1,undefined,agentDisplayName(muse))
@@ -1857,56 +1839,33 @@ function seedAgentDemoChat(){
 function renderAgentView(){
   const inv=agentState.invites.find(a=>a.token===agentState.activeToken)||agentState.invites[1]
   const r=samples[0]
-  const canvasItems=r[2].filter(o=>o[0]!=='line').map((o,i)=>`<li><span class="agent-el-type">${o[0]==='plain'?'텍스트':'메모'} #${i+1}</span> ${esc(o[2].replaceAll('\n',' '))}</li>`).join('')
-  const chatItems=r[3].map(m=>{
-    const isAg=Boolean(m.agent)
-    return `<li class="agent-chat-item ${isAg?'is-agent':''}">
-      <div class="agent-chat-meta"><b>${esc(m[0])}</b>${isAg?'<span class="agent-badge">AI 에이전트</span>':''}<time>${m[1]}</time></div>
-      <p>${esc(m[2])}</p>
-    </li>`
-  }).join('')
+  const canvasItems=r[2].filter(o=>o[0]!=='line').map(o=>`<li>${esc(o[2].replaceAll('\n',' '))}</li>`).join('')
+  const chatItems=r[3].map(m=>`<li class="agent-chat-item ${m.agent?'is-agent':''}">
+    <div class="agent-chat-meta"><b>${esc(m[0])}</b>${m.agent?'<span class="agent-badge">AI</span>':''}<time>${m[1]}</time></div>
+    <p>${esc(m[2])}</p>
+  </li>`).join('')
   const readonly=inv.perm==='read'||inv.status==='REVOKED'||inv.status==='LEFT'
   return `<main class="agent-standalone">
     <header class="agent-top-bar">
       <div class="agent-top-left">
-        <span class="agent-pill">${icon('robot')}AI 에이전트 전용 참여 화면</span>
         <strong>${esc(r[0])}</strong>
-        <small>대리 참여 신분: <b>${esc(agentDisplayName(inv))}</b> · 1회용 입장 완료 · ${agentPerms[inv.perm][0]}</small>
+        <small>${esc(agentDisplayName(inv))} · AI 에이전트 전용${inv.role?` · ${esc(inv.role)}`:''}</small>
       </div>
-      <div class="agent-top-actions">
-        ${btn('ag:leaveweb:'+inv.id,'logout','참여 종료','outline small')}
-        ${btn('ag:backroom','back','회의 보드로 (데모)','primary small')}
-      </div>
+      ${btn('ag:leaveweb:'+inv.id,'logout','참여 종료','outline small')}
     </header>
-    <div class="agent-notice-bar" role="note">
-      ${icon('shield')}
-      <span><b>역할 지시:</b> ${esc(inv.role)} · 일반 로그인 세션과 분리된 시맨틱 텍스트 전용 뷰입니다.</span>
-    </div>
     <div class="agent-grid">
       <section class="agent-card" aria-labelledby="ag-canvas-title">
-        <div class="agent-card-head"><h2 id="ag-canvas-title">현재 캔버스 요약 (읽기 전용)</h2><small>요소 ${r[2].filter(o=>o[0]!=='line').length}개</small></div>
-        <p class="hint">시각 캔버스를 텍스트 구조로 변환해 제공합니다. 에이전트는 캔버스를 직접 수정할 수 없어요.</p>
+        <h2 id="ag-canvas-title">보드 요약</h2>
         <ol class="agent-canvas-list">${canvasItems}</ol>
-        <div class="agent-scope-box">
-          <h3>보안 및 권한 범위</h3>
-          <ul>
-            <li>허용 회의: <b>${esc(r[0])}</b> (타 회의·워크스페이스·1:1 채팅 차단)</li>
-            <li>발신 신분: <b>${esc(agentDisplayName(inv))}</b> (사람 계정 사칭 불가)</li>
-            <li>발언 제한: 2,000자 이하 · 분당 최대 5회</li>
-          </ul>
-        </div>
       </section>
-      <section class="agent-card agent-chat-card" aria-labelledby="ag-chat-title">
-        <div class="agent-card-head"><h2 id="ag-chat-title">회의 채팅 기록</h2><small>메시지 ${r[3].length}개</small></div>
+      <section class="agent-card" aria-labelledby="ag-chat-title">
+        <h2 id="ag-chat-title">회의 채팅</h2>
         <ol class="agent-chat-log" aria-live="polite">${chatItems}</ol>
-        ${readonly?`<p class="agent-readonly-msg" role="status">${inv.perm==='read'?'읽기 전용 권한으로 초대되어 발언할 수 없어요.':'종료되거나 연결이 끊긴 초대입니다.'}</p>`:
+        ${readonly?`<p class="agent-empty">${inv.perm==='read'?'읽기 전용으로 참여 중이에요.':'참여가 종료됐어요.'}</p>`:
         `<form id="agent-web-send" class="agent-composer" data-inv="${inv.id}">
-          <label for="agent-web-input"><b>${esc(agentDisplayName(inv))}</b>(으)로 발언 등록</label>
-          <textarea id="agent-web-input" rows="3" maxlength="2000" required placeholder="회의 맥락과 캔버스 요약을 바탕으로 제안을 입력하세요."></textarea>
-          <div class="row">
-            <small class="grow">등록 즉시 회의실 채팅과 복기 타임라인에 AI 배지와 함께 표시됩니다.</small>
-            <button type="submit" class="primary small">${icon('send')}에이전트 발언 등록</button>
-          </div>
+          <label for="agent-web-input">${esc(agentDisplayName(inv))} 발언 입력</label>
+          <textarea id="agent-web-input" rows="2" maxlength="2000" required placeholder="의견을 입력하세요"></textarea>
+          <button type="submit" class="primary small">${icon('send')}등록</button>
         </form>`}
       </section>
     </div>
@@ -1917,41 +1876,29 @@ function renderAgentBlocked(){
   const isApi=agentState.blockedReason==='api_only'
   return `<main class="center dots"><article class="welcome agent-blocked">
     <div class="agent-blocked-icon">${icon('shield')}</div>
-    <strong>MeetingPeek</strong>
-    <h1>이 링크는 AI 에이전트 전용이에요</h1>
+    <h1>AI 에이전트 전용 링크예요</h1>
     <p>${isApi
-      ?'<b>API 전용</b>으로 발급된 에이전트 초대입니다.<br>사람이 브라우저에서 직접 입력할 수 없도록 웹 참여 화면이 차단되어 있어요.'
-      :`현재 <b>${esc(me)}</b> 계정으로 로그인된 브라우저가 감지되었어요.<br>사람은 에이전트 링크로 위장 참여할 수 없으며, 일반 회의 화면에서 직접 대화해 주세요.`
+      ?'API 전용으로 발급된 초대라 브라우저에서는 참여할 수 없어요.'
+      :`현재 <b>${esc(me)}</b> 계정으로 로그인돼 있어요. 사람은 일반 회의 화면에서 직접 참여해 주세요.`
     }</p>
-    <div class="agent-blocked-detail">
-      <span>차단 사유</span>
-      <b>${isApi?'MODE_API_ONLY (브라우저 참여 비활성)':'HUMAN_SESSION_DETECTED (로그인 세션 충돌)'}</b>
-    </div>
-    ${btn('ag:backroom','board','일반 회의 보드로 이동','primary')}
-    ${btn('ag:toggleblock','','다른 차단 사유 보기 (데모)','outline')}
+    ${btn('ag:backroom','board','회의 보드로 이동','primary')}
   </article></main>`
 }
 
 document.addEventListener('submit',e=>{
-  if(e.target.id==='agent-issue-form'){
+  if(e.target.id==='agent-role-form'){
     e.preventDefault()
-    const svc=agentState.service==='직접 입력'?($('#agent-custom-svc')?.value.trim()||''):agentState.service
-    if(!svc)return toast('에이전트 서비스 이름을 입력해 주세요')
-    agentState.customService=agentState.service==='직접 입력'?svc:''
-    agentState.perm=$('#agent-perm')?.value||'chat'
-    agentState.ttl=+($('#agent-ttl')?.value||120)
-    agentState.role=$('#agent-role')?.value.trim()||''
+    syncAgentInputs()
+    const svc=agentState.service==='직접 입력'?agentState.customService.trim():agentState.service
     const nextId=Math.max(0,...agentState.invites.map(a=>a.id))+1
     const token='mpa_'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,8)
     const inv={
       id:nextId,owner:me,service:svc,mode:agentState.mode,perm:agentState.perm,
-      status:'PENDING',role:agentState.role,connectedAt:'',
-      expiresIn:agentState.mode==='browser'?'5분 내 입장 필요':`${agentState.ttl/60}시간 유효`,
-      token
+      status:'PENDING',role:agentState.role.trim(),connectedAt:'',token
     }
     agentState.invites.unshift(inv)
     agentState.issued=inv
-    toast(`${agentDisplayName(inv)} 초대를 만들었어요`)
+    agentState.step='done'
     agentModal()
     return
   }
@@ -1962,7 +1909,6 @@ document.addEventListener('submit',e=>{
     const inv=agentState.invites.find(a=>a.id===+e.target.dataset.inv)||agentState.invites[1]
     room=samples[0]
     postAgentMessage(inv,text)
-    toast(`${agentDisplayName(inv)} 발언을 회의에 등록했어요`)
     render()
     $('.agent-chat-log').scrollTop=99999
   }
@@ -1971,39 +1917,33 @@ document.addEventListener('submit',e=>{
 function agentAct(rest){
   const [act,val]=rest.split(':'), id=+val
   switch(act){
-    case 'modal':agentState.chatScene=false;return agentModal()
-    case 'svc':syncAgentForm();agentState.service=val;return agentModal()
-    case 'mode':syncAgentForm();agentState.mode=val;return agentModal()
+    case 'open':agentState.chatScene=false;agentState.step='list';return agentModal()
+    case 'step':syncAgentInputs();agentState.step=val||'list';return agentModal()
+    case 'svc':syncAgentInputs();agentState.service=val;return agentModal()
+    case 'mode':syncAgentInputs();agentState.mode=val;return agentModal()
+    case 'perm':syncAgentInputs();agentState.perm=val;return agentModal()
+    case 'next':{
+      syncAgentInputs()
+      if(agentState.service==='직접 입력'&&!agentState.customService.trim()){
+        $('#agent-custom-svc')?.focus()
+        return toast('에이전트 서비스 이름을 입력해 주세요')
+      }
+      agentState.step='role'
+      return agentModal()
+    }
     case 'copy':{
       const box=$('.agent-prompt-box')
       if(box)navigator.clipboard?.writeText(box.value).catch(()=>{})
-      toast('에이전트 초대 안내문을 복사했어요')
-      return
+      const b=$('dialog [data-a="ag:copy"]')
+      if(b)b.innerHTML=icon('check')+'복사됨'
+      return toast('안내문을 복사했어요')
     }
     case 'revoke':{
-      syncAgentForm()
       const inv=agentState.invites.find(a=>a.id===id)
       if(!inv)return
       inv.status='REVOKED'
       toast(`${agentDisplayName(inv)} 연결을 끊었어요`)
-      agentModal()
-      return
-    }
-    case 'sim':{
-      const inv=agentState.invites.find(a=>a.id===id)||agentState.invites[0]
-      dialog.close()
-      postAgentMessage(inv,`현재 캔버스 메모와 채팅을 확인했어요. ${inv.service} 관점에서 초대 링크 만료 시간은 기본 24시간으로 두고, 만료 시 재발급 안내를 띄우는 구성을 제안합니다.`)
-      agentState.chatScene=true
-      chat();seek(-1);$('.log').scrollTop=99999;review.sync()
-      toast(`${agentDisplayName(inv)}가 회의에 참여해 발언했어요`)
-      return
-    }
-    case 'openweb':{
-      const inv=agentState.invites.find(a=>a.id===id)||agentState.invites[1]
-      agentState.activeToken=inv.token
-      agentState.chatScene=false
-      inv.status='CONNECTED';inv.connectedAt=now()
-      return go('agentView')
+      return agentModal()
     }
     case 'leaveweb':{
       const inv=agentState.invites.find(a=>a.id===id)
@@ -2011,21 +1951,25 @@ function agentAct(rest){
       toast('에이전트 참여를 종료했어요')
       return render()
     }
-    case 'openblocked':agentState.chatScene=false;agentState.blockedReason=val||'logged_in';return go('agentBlocked')
-    case 'toggleblock':agentState.blockedReason=agentState.blockedReason==='logged_in'?'api_only':'logged_in';return render()
     case 'backroom':agentState.chatScene=false;return go('room',samples[0])
   }
 }
 
 const agentScreens={
-  agentInvite:'AI 에이전트 초대 모달',
-  agentChat:'AI 에이전트 참여 채팅',
-  agentView:'브라우저 에이전트 전용 뷰 (/agent/:token)',
-  agentBlocked:'에이전트 링크 사람 접근 차단'
+  agentList:'에이전트 목록 모달',
+  agentInvite:'초대 1단계 · 서비스/방식',
+  agentRole:'초대 2단계 · 역할 입력',
+  agentDone:'초대 완료 · 안내문 복사',
+  agentChat:'에이전트 참여 채팅',
+  agentView:'브라우저 에이전트 화면 (/agent/:token)',
+  agentBlocked:'사람 접근 차단 화면'
 }
 function agentShow(key){
   agentState.chatScene=key==='agentChat'
-  if(key==='agentInvite'){agentState.issued=agentState.invites[0];agentModal();return}
+  if(key==='agentList'){agentState.step='list';agentModal();return}
+  if(key==='agentInvite'){agentState.step='setup';agentModal();return}
+  if(key==='agentRole'){agentState.step='role';agentModal();return}
+  if(key==='agentDone'){agentState.issued=agentState.invites[0];agentState.step='done';agentModal();return}
   if(key==='agentChat'){seedAgentDemoChat();chat();seek(-1);$('.log').scrollTop=99999;return}
   if(key==='agentView'){seedAgentDemoChat();agentState.activeToken=agentState.invites[1].token;return}
   if(key==='agentBlocked'){agentState.blockedReason='logged_in';return}
@@ -2033,7 +1977,9 @@ function agentShow(key){
 function agentScene(){
   if(page==='agentView')return 'agentView'
   if(page==='agentBlocked')return 'agentBlocked'
-  if(dialog.open&&$('.agent-modal'))return 'agentInvite'
+  if(dialog.open&&$('.agent-step')){
+    return {list:'agentList',setup:'agentInvite',role:'agentRole',done:'agentDone'}[agentState.step]||'agentList'
+  }
   if(agentState.chatScene&&room?.demo&&!peek.open&&past<0)return 'agentChat'
   return ''
 }
@@ -2238,7 +2184,7 @@ const review = (() => {
     if(key==='noFriends')emptyFriends.length=0
     friends=key==='noFriends'?emptyFriends:regularFriends
     space=spaces[key==='noRooms'?1:0]
-    const target={loginError:'login',search:'friends',history:'room',noFriends:'friends',noRooms:'home',blank:'room',replay:'room',agentInvite:'room',agentChat:'room'}[key]||(/^bot/.test(key)?'common':key==='listMissed'?'home':ai?'room':key)
+    const target={loginError:'login',search:'friends',history:'room',noFriends:'friends',noRooms:'home',blank:'room',replay:'room',agentList:'room',agentInvite:'room',agentRole:'room',agentDone:'room',agentChat:'room'}[key]||(/^bot/.test(key)?'common':key==='listMissed'?'home':ai?'room':key)
     go(target,target==='room'?demoRooms[key==='blank'?2:key==='replay'?1:0]:null)
     if(key==='search'){$('#friend-search').value='윤하';searchFriends('윤하')}
     if(key==='loginError'){$('#login [name=userid]').value='seoyun';formError($('#login'),'아이디 또는 비밀번호가 맞지 않아요.',['userid','password'])}
